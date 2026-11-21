@@ -1,0 +1,110 @@
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+    <title>G - Рилсы на перемене</title>
+</head>
+
+<body>
+
+<p>Входной файл: <b> input.txt</b></p>
+<p>Выходной файл: <b> стандартный поток вывода («вывод
+    на экран»)</b></p>
+<p>Ограничение по времени: <b> 1 секунда на тест</b></p>
+<p>Ограничение по памяти: <b> 64 Мб</b></p>
+<p><b>Условие задачи</b></p>
+<p ALIGN="JUSTIFY">
+    До звонка на урок осталось совсем немного, а Петя уже открыл ленту коротких видео. Ролики идут
+    строго друг за другом: перемотать ленту назад или поменять ролики местами нельзя. Ролик номер
+    <b><i>i</i></b> длится <b><i>d<sub>i</sub></i></b> секунд. Если досмотреть его до конца, Петя получает
+    <b><i>f<sub>i</sub></i></b> единиц веселья. Скучный ролик можно свайпнуть, то есть смахнуть, не
+    досматривая: на это уходит ровно одна секунда независимо от длительности ролика, а веселья такой
+    ролик не приносит.
+</p>
+<p ALIGN="JUSTIFY">
+    Петя обрабатывает некоторое начало ленты: он выбирает число <b><i>k</i></b> (0 &#8804; <b><i>k</i></b>
+    &#8804; <b><i>N</i></b>) и для каждого из первых <b><i>k</i></b> роликов делает ровно одно из двух
+    действий. Досмотреть ролик <b><i>i</i></b> целиком: потратить <b><i>d<sub>i</sub></i></b> секунд и
+    получить <b><i>f<sub>i</sub></i></b> единиц веселья. Свайпнуть его: потратить 1 секунду и получить 0.
+    Убрать телефон можно только перед началом очередного ролика, поэтому начатый ролик нельзя бросить
+    на середине и нельзя посмотреть лишь его часть. Ролики с номерами <b><i>k</i></b> + 1, ..., <b><i>N</i></b>
+    не смотрятся и не свайпаются, время на них не тратится. К уже пройденному ролику вернуться нельзя,
+    и ни один ролик не обрабатывается дважды.
+</p>
+<p ALIGN="JUSTIFY">
+    Перемена длится <b><i>T</i></b> секунд. Суммарное время всех досмотров и свайпов должно быть
+    не больше <b><i>T</i></b>: каждый досмотренный ролик обязан закончиться не позже звонка.
+    Определите, какое наибольшее суммарное веселье можно набрать. Если не смотреть ни одного ролика,
+    веселье равно нулю.
+</p>
+<p ALIGN="JUSTIFY"><b>Входные данные</b></p>
+<p ALIGN="JUSTIFY">Первая строка входного файла <b>input.txt</b> содержит два целых числа <b><i>N</i></b>
+    и <b><i>T</i></b> (1 &#8804; <b><i>N</i></b> &#8804; 1000; 1 &#8804; <b><i>T</i></b> &#8804; 10<sup>4</sup>) —
+    количество роликов в ленте и длительность перемены в секундах.
+</p>
+<p ALIGN="JUSTIFY">Каждая из следующих <b><i>N</i></b> строк содержит два целых числа <b><i>d<sub>i</sub></i></b>
+    и <b><i>f<sub>i</sub></i></b> (1 &#8804; <b><i>d<sub>i</sub></i></b> &#8804; 10<sup>4</sup>;
+    0 &#8804; <b><i>f<sub>i</sub></i></b> &#8804; 10<sup>6</sup>) — длительность <b><i>i</i></b>-го ролика
+    в секундах и веселье за его полный просмотр. Ролики перечислены в том порядке, в котором они идут в ленте,
+    от <b><i>i</i></b> = 1 до <b><i>i</i></b> = <b><i>N</i></b>.
+</p>
+<p><b>Выходные данные</b></p>
+<p ALIGN="JUSTIFY">Выведите одно целое число — наибольшее суммарное веселье, которое можно набрать,
+    уложившись в <b><i>T</i></b> секунд.
+</p>
+<table BORDER="1" CELLSPACING="0" BORDERCOLOR="#000000" WIDTH="642" cellpadding="0">
+    <tr>
+        <td WIDTH="50%" BGCOLOR="#cccccc" valign="top" align="left"><b><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0">input.txt</font></b></td>
+        <td WIDTH="50%" BGCOLOR="#cccccc" valign="top" align="left"><b><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0">Стандартный
+                поток вывода</font></b></td>
+    </tr>
+    <tr>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">5 10</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">6 4</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">2 3</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">3 5</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">1 1</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">4 6</p>
+        </td>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">12</p>
+        </td>
+    </tr>
+    <tr>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">4 7</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">1 1</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">1 1</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">1 1</p>
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">5 100</p>
+        </td>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">3</p>
+        </td>
+    </tr>
+</table>
+<p><b>Пояснение к примерам</b></p>
+<p ALIGN="JUSTIFY">
+    В первом примере пять роликов и 10 секунд перемены. Можно свайпнуть первые два ролика, а остальные
+    три досмотреть: время 1 + 1 + 3 + 1 + 4 = 10, веселье 5 + 1 + 6 = 12. Если бы свайп не отнимал времени,
+    можно было бы пропустить первый ролик и досмотреть остальные четыре: их длительности
+    2 + 3 + 1 + 4 = 10, веселье 3 + 5 + 1 + 6 = 15. Так сделать нельзя: пока первый ролик не свайпнут
+    или не досмотрен, второй не начинается, а секунда на свайп увеличивает время до 11.
+    Досматривать ленту подряд с начала тоже слабее. Первые два ролика занимают 8 секунд и дают 7 единиц
+    веселья, третий уже не влезает. Если третий свайпнуть, а четвёртый досмотреть, время станет ровно 10,
+    но веселье будет только 8.
+</p>
+<p><img src="example-diagram.png" width="640" style="max-width: 100%; height: auto;"
+    alt="Два расписания до звонка. Свайп двух роликов и просмотр остальных занимают 10 секунд, свайп одного и просмотр остальных — 11."></p>
+<p ALIGN="JUSTIFY">
+    Во втором примере самый весёлый ролик — четвёртый: 100 единиц за 5 секунд. Чтобы до него добраться,
+    нужно свайпнуть три предыдущих, но 3 + 5 = 8 больше 7, поэтому четвёртый ролик недоступен. Петя
+    досматривает первые три ролика и убирает телефон: время 3, веселье 3.
+</p>
+
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=windows-1251">
+    <title>B - Six-Seven</title>
+</head>
+
+<body>
+
+<p>Входной файл: <b>input.txt</b></p>
+<p>Выходной файл: <b>стандартный поток вывода («вывод на экран»)</b></p>
+<p>Ограничение по времени: <b>1 секунда на тест</b></p>
+<p>Ограничение по памяти: <b>64 Мб</b></p>
+<p><b>Условие задачи</b></p>
+<p ALIGN="JUSTIFY">
+    Осенью 2025 года школу накрыл мем «six-seven»: стоит кому-нибудь на уроке произнести «шесть» или «семь»,
+    как весь класс хором кричит «сикс-севен!» и качает ладонями вверх-вниз, будто взвешивает что-то невидимое.
+    Учителя уже смирились, а Петя из 8 «Б» пошёл дальше всех: теперь любое число он называет только как
+    сумму шестёрок и семёрок. Вместо «тринадцать» он говорит «шесть плюс семь», а на вопрос, сколько будет
+    шестью семь, долго перечисляет «семь плюс семь плюс семь плюс семь плюс семь плюс семь». После каждого
+    слагаемого класс, конечно же, кричит «сикс-севен!».
+</p>
+<p ALIGN="JUSTIFY">
+    Учительница математики решила, что раз от мема не избавиться, пусть он хотя бы приносит пользу. Она пишет
+    на доске число <b><i>N</i></b> и задаёт классу два вопроса: сколькими способами Петя может назвать это число
+    и какое наименьшее количество слагаемых ему понадобится (а значит, сколько раз в лучшем случае прозвучит
+    «сикс-севен!»). Бывает, что число вообще нельзя составить из шестёрок и семёрок, &#8212; тогда Петя молчит,
+    и в классе наступает долгожданная тишина.
+</p>
+<p ALIGN="JUSTIFY">
+    Формально: способом называется пара целых неотрицательных чисел (<b><i>a</i></b>, <b><i>b</i></b>), для которой
+    6&#183;<b><i>a</i></b> + 7&#183;<b><i>b</i></b> = <b><i>N</i></b>; здесь <b><i>a</i></b> &#8212; количество шестёрок,
+    <b><i>b</i></b> &#8212; количество семёрок. Порядок слагаемых не важен: суммы 6 + 7 и 7 + 6 &#8212; это один и тот же
+    способ. Сумма может состоять и из одного слагаемого. Требуется найти количество способов и наименьшее
+    значение <b><i>a</i></b> + <b><i>b</i></b> среди всех способов.
+</p>
+<p ALIGN="JUSTIFY"><b>Входные данные</b></p>
+<p ALIGN="JUSTIFY">
+    Входной файл <b>input.txt</b> содержит одно целое число <b><i>N</i></b>
+    (1 &#8804; <b><i>N</i></b> &#8804; 10<sup>18</sup>).
+</p>
+<p><b>Выходные данные</b></p>
+<p ALIGN="JUSTIFY">
+    Выведите в одной строке два целых числа через пробел: количество способов и наименьшее количество слагаемых.
+    Если представить число <b><i>N</i></b> в виде суммы шестёрок и семёрок нельзя, выведите <b>0 -1</b>.
+</p>
+<table BORDER="1" CELLSPACING="0" BORDERCOLOR="#000000" WIDTH="642" cellpadding="0">
+    <tr>
+        <td WIDTH="50%" BGCOLOR="#cccccc" valign="top" align="left"><b><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0">input.txt</font></b></td>
+        <td WIDTH="50%" BGCOLOR="#cccccc" valign="top" align="left"><b><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0">Стандартный поток вывода</font></b></td>
+    </tr>
+    <tr>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">67</p>
+        </td>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">2 10</p>
+        </td>
+    </tr>
+    <tr>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">42</p>
+        </td>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">2 6</p>
+        </td>
+    </tr>
+    <tr>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">29</p>
+        </td>
+        <td WIDTH="50%" valign="top" align="left"><font FACE="Courier New">
+            <p style="word-spacing: 0; line-height: 100%; margin: 0;font-family: 'Courier New'">0 -1</p>
+        </td>
+    </tr>
+</table>
+<p><b>Пояснение к примерам</b></p>
+<p ALIGN="JUSTIFY">
+    В первом примере 67 = 6&#183;10 + 7&#183;1 (11 слагаемых) = 6&#183;3 + 7&#183;7 (10 слагаемых).
+    Во втором примере 42 = 6&#183;7 = 7&#183;6: семь шестёрок или шесть семёрок, лучше второе.
+    В третьем примере число 29 не получается ни при каком количестве шестёрок и семёрок.
+</p>
+
+</body>
+
+</html>
