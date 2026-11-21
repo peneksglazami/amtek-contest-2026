@@ -14,6 +14,19 @@
 
 Общий код проверки — модуль `testUtils`.
 
+## Сборка PDF с задачами
+
+Нужны Python 3.10 или новее, пакет `pypdf` и актуальный Chrome, Chromium или Edge.
+
+```powershell
+py -m pip install pypdf
+py booklet/build.py
+```
+
+Скрипт заново читает условия `.htm` в `problemA` … `problemJ`, встраивает схемы и пересчитывает номера страниц в оглавлении. Он обновляет `amtek-2026-problems.pdf` в корне проекта. Параметры `--output` и `--browser` задают другой путь к PDF и путь к браузеру.
+
+Шаблон `booklet/booklet.html` содержит титульный лист и стили печати. Шаблон `booklet/problem.html` задаёт разметку одной задачи.
+
 ## Запуск
 
 Проверка всех решений на всех тестах (Java 8+, Maven 3):

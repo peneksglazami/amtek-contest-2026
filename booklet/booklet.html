@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>$title — $date</title>
+<style>
+@page {
+    size: A4;
+    margin: 17mm 17mm 16mm;
+    @top-left {
+        content: "Открытый чемпионат по программированию лицея АМТЭК";
+        font: 9pt Arial;
+        color: #303943;
+        border-bottom: .6pt solid #687581;
+        margin-bottom: 4mm;
+    }
+    @top-right {
+        content: "$date";
+        font: 9pt Arial;
+        color: #303943;
+        border-bottom: .6pt solid #687581;
+        margin-bottom: 4mm;
+    }
+    @bottom-left {
+        font: 9pt Arial;
+        color: #303943;
+        border-top: .6pt solid #687581;
+        margin-top: 4mm;
+    }
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font: 9pt Arial;
+        color: #303943;
+        border-top: .6pt solid #687581;
+        margin-top: 4mm;
+    }
+}
+@page cover {
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+}
+:root { color: #161a20; font-family: "Times New Roman", serif; font-size: 11pt; }
+body { margin: 0; }
+.cover { page: cover; text-align: center; padding-top: 28mm; }
+.cover h1 { font: bold 27pt/1.15 "Times New Roman"; margin: 0; }
+.cover time { font: 13pt Arial; display: block; margin: 8mm 0 0; }
+.cover nav { width: 125mm; margin: 22mm auto 0; border-top: 1.5pt solid #233a50; }
+.cover h2 { font-size: 15pt; margin: 5mm 0 3mm; }
+.toc { padding: 0; margin: 0; list-style: none; text-align: left; }
+.toc li { border-bottom: .45pt solid #aeb7bf; margin: 0; }
+.toc a { display: flex; text-decoration: none; color: inherit; padding: 2.1mm 2mm; }
+.toc .page-number { margin-left: auto; padding-left: 5mm; font: 10pt Arial; color: #303943; }
+.toc b { font: bold 10.5pt Arial; width: 10mm; flex-shrink: 0; color: #233a50; }
+article { break-before: page; line-height: 1.14; }
+.problem-heading { text-align: center; margin: 1mm 0 3mm; break-inside: avoid; break-after: avoid; }
+.problem-heading small { display: block; font: bold 11pt Arial; margin: 0 0 1mm; color: #233a50; }
+.problem-heading h1 { font: bold 21pt/1.08 "Times New Roman"; margin: 0; }
+.limits { text-align: center; font: 9.5pt/1.35 Arial; margin: 0 0 3mm; break-after: avoid; color: #303943; }
+.limits span + span { margin-left: 5mm; }
+article h2 { font-size: 13pt; margin: 2.4mm 0 1mm; break-after: avoid; }
+article p { margin: 0 0 1.8mm; text-align: left; orphans: 2; widows: 2; }
+article b i { font-weight: normal; }
+article ol, article ul { margin: 0 0 2.4mm; padding-left: 7mm; }
+article li { margin: 0 0 1mm; break-inside: avoid; }
+article li p { margin: 0; }
+sub, sup { line-height: 0; }
+.samples { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 3mm; }
+.samples thead { display: table-header-group; }
+.samples tr { break-inside: avoid; }
+.samples th, .samples td { border: .55pt solid #6a7680; padding: 1.05mm 2.6mm; text-align: left; }
+.samples th { background: #edf0f3; font: bold 9.5pt Arial; print-color-adjust: exact; }
+.samples td { vertical-align: top; }
+.samples pre { margin: 0; font: 10pt/1.13 Consolas, monospace; }
+.diagram { margin: 2mm auto 2.5mm; break-inside: avoid; text-align: center; }
+article[id="problem-A"] { line-height: 1.10; }
+article[id="problem-A"] p { margin-bottom: 1.3mm; }
+article[id="problem-A"] .diagram img { max-height: 44mm; }
+article[id="problem-H"] .diagram img { max-height: 43mm; }
+#problem-D .input-heading,
+#problem-E .examples-heading,
+#problem-F .examples-heading,
+#problem-G .examples-heading,
+#problem-I .examples-heading,
+#problem-J .examples-heading { break-before: page; margin-top: 1mm; }
+.diagram img { display: block; width: auto; height: auto; max-width: 100%; max-height: 59mm; margin: auto; }
+$problem_footers
+</style>
+</head>
+<body>
+    <section class="cover">
+        <h1>Задачи открытого чемпионата<br>по программированию<br>лицея АМТЭК</h1>
+        <time datetime="$iso_date">$date</time>
+        <nav aria-labelledby="contents">
+            <h2 id="contents">Содержание</h2>
+            <ol class="toc">
+                $contents
+            </ol>
+        </nav>
+    </section>
+    $problems
+</body>
+</html>
