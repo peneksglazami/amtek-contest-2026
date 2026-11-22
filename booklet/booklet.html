@@ -74,8 +74,8 @@ sub, sup { line-height: 0; }
 .samples td { vertical-align: top; }
 .samples pre { margin: 0; font: 10pt/1.13 Consolas, monospace; }
 .diagram { margin: 2mm auto 2.5mm; break-inside: avoid; text-align: center; }
-article[id="problem-A"] { line-height: 1.10; }
-article[id="problem-A"] p { margin-bottom: 1.3mm; }
+article[id="problem-A"]:has(.limits) { line-height: 1.10; }
+article[id="problem-A"]:has(.limits) p { margin-bottom: 1.3mm; }
 article[id="problem-A"] .diagram img { max-height: 44mm; }
 article[id="problem-H"] .diagram img { max-height: 43mm; }
 #problem-D .input-heading,
@@ -90,7 +90,7 @@ $problem_footers
 </head>
 <body>
     <section class="cover">
-        <h1>Задачи открытого чемпионата<br>по программированию<br>лицея АМТЭК</h1>
+        <h1>$document_kind открытого чемпионата<br>по программированию<br>лицея АМТЭК</h1>
         <time datetime="$iso_date">$date</time>
         <nav aria-labelledby="contents">
             <h2 id="contents">Содержание</h2>

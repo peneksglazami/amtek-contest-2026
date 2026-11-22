@@ -1,4 +1,4 @@
-"""Build the contest booklet from the Windows-1251 problem statements."""
+"""Build the contest booklet with problem statements or solutions."""
 
 import argparse
 import base64
@@ -19,8 +19,9 @@ BOOKLET_DIR = Path(__file__).resolve().parent
 ROOT = BOOKLET_DIR.parent
 LETTERS = "ABCDEFGHIJ"
 CONTEST_DATE = date(2026, 12, 23)
-TITLE = "Задачи открытого чемпионата по программированию лицея АМТЭК"
-DEFAULT_PDF = ROOT / "amtek-2026-problems.pdf"
+CONTEST_TITLE = "открытого чемпионата по программированию лицея АМТЭК"
+PROBLEMS_PDF = ROOT / "amtek-2026-problems.pdf"
+SOLUTIONS_PDF = ROOT / "amtek-2026-solutions.pdf"
 
 
 def make_examples(match):
@@ -50,11 +51,22 @@ def make_examples(match):
     )
 
 
-def load_problem(letter, template):
+def problem_source(letter):
     sources = sorted((ROOT / f"problem{letter}").glob("*.htm"))
     if len(sources) != 1:
         raise ValueError(f"в problem{letter} ожидается один файл условия .htm")
-    source = sources[0]
+    return sources[0]
+
+
+def problem_name(letter, html):
+    title = re.search(r"<title>\s*" + letter + r"\s+-\s+(.+?)\s*</title>", html, re.I)
+    if not title:
+        raise ValueError("не найден заголовок задачи в <title>")
+    return unescape(title[1])
+
+
+def load_problem(letter, template):
+    source = problem_source(letter)
     try:
         return parse_problem(letter, source, template)
     except (ValueError, OSError, struct.error) as error:
@@ -63,11 +75,10 @@ def load_problem(letter, template):
 
 def parse_problem(letter, source, template):
     html = source.read_text(encoding="cp1251")
-    title = re.search(r"<title>\s*" + letter + r"\s+-\s+(.+?)\s*</title>", html, re.I)
+    name = problem_name(letter, html)
     body = re.search(r"<body\b[^>]*>(.*?)</body>", html, re.S | re.I)
-    if not title or not body:
-        raise ValueError("ожидаются заголовок задачи и блок <body>")
-    name = unescape(title[1])
+    if not body:
+        raise ValueError("не найден блок <body>")
     parts = re.split(r"<p[^>]*>\s*<b>Условие задачи</b>\s*</p>", body[1], maxsplit=1, flags=re.I)
     if len(parts) != 2:
         raise ValueError("не найден заголовок «Условие задачи»")
@@ -132,16 +143,31 @@ def parse_problem(letter, source, template):
             statement = statement.replace(figure, "", 1)
         statement += "\n".join(figures)
 
-    return name, template.substitute(
-        letter=letter,
-        name=escape(name),
-        time_limit=escape(time_limit),
-        memory_limit=escape(memory_limit),
-        statement=statement,
+    limits = (
+        f'<div class="limits"><span>Время · {escape(time_limit)}</span>'
+        f'<span>Память · {escape(memory_limit)}</span></div>'
     )
+    return name, template.substitute(letter=letter, name=escape(name), details=limits, body=statement)
 
 
-def render_html(template, problems, page_numbers):
+def load_solution(letter, template):
+    source = problem_source(letter)
+    try:
+        name = problem_name(letter, source.read_text(encoding="cp1251"))
+    except (ValueError, OSError) as error:
+        raise ValueError(f"{source.relative_to(ROOT)}: {error}") from error
+
+    solution = source.with_name("solution.html")
+    try:
+        body = solution.read_text(encoding="utf-8").strip()
+        if not body:
+            raise ValueError("пустой разбор")
+    except (ValueError, OSError) as error:
+        raise ValueError(f"{solution.relative_to(ROOT)}: {error}") from error
+    return name, template.substitute(letter=letter, name=escape(name), details="", body=body)
+
+
+def render_html(template, problems, page_numbers, document_kind):
     contents = []
     footers = []
     for letter, (name, _) in problems.items():
@@ -153,7 +179,8 @@ def render_html(template, problems, page_numbers):
         label = json.dumps(f"Задача {letter}. {name}", ensure_ascii=False).replace("<", r"\3c ")
         footers.append(f"@page p{letter} {{ @bottom-left {{ content: {label}; }} }}")
     return template.substitute(
-        title=escape(TITLE),
+        title=escape(f"{document_kind} {CONTEST_TITLE}"),
+        document_kind=escape(document_kind),
         date=CONTEST_DATE.strftime("%d.%m.%Y"),
         iso_date=CONTEST_DATE.isoformat(),
         contents="\n".join(contents),
@@ -231,10 +258,12 @@ def save_pdf(pdf_file, output):
         staged_path.unlink(missing_ok=True)
 
 
-def build_pdf(browser, output, pdf_reader):
+def build_pdf(browser, output, pdf_reader, solutions=False):
     booklet_template = Template((BOOKLET_DIR / "booklet.html").read_text(encoding="utf-8"))
     problem_template = Template((BOOKLET_DIR / "problem.html").read_text(encoding="utf-8"))
-    problems = {letter: load_problem(letter, problem_template) for letter in LETTERS}
+    load_section = load_solution if solutions else load_problem
+    document_kind = "Разбор задач" if solutions else "Задачи"
+    problems = {letter: load_section(letter, problem_template) for letter in LETTERS}
     with tempfile.TemporaryDirectory(prefix="amtek-booklet-") as directory:
         work = Path(directory).resolve()
         html_file = work / "booklet.html"
@@ -242,11 +271,11 @@ def build_pdf(browser, output, pdf_reader):
         final_pdf = work / "booklet.pdf"
 
         # The first pass discovers the positions of the same links used by the contents.
-        html_file.write_text(render_html(booklet_template, problems, {}), encoding="utf-8")
+        html_file.write_text(render_html(booklet_template, problems, {}, document_kind), encoding="utf-8")
         print_pdf(browser, html_file, proof, work / "chrome")
         page_numbers = read_page_numbers(proof, pdf_reader)
 
-        html_file.write_text(render_html(booklet_template, problems, page_numbers), encoding="utf-8")
+        html_file.write_text(render_html(booklet_template, problems, page_numbers, document_kind), encoding="utf-8")
         print_pdf(browser, html_file, final_pdf, work / "chrome")
         if read_page_numbers(final_pdf, pdf_reader) != page_numbers:
             raise ValueError("номера страниц в оглавлении изменились при повторной вёрстке")
@@ -254,8 +283,9 @@ def build_pdf(browser, output, pdf_reader):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Собрать PDF с задачами чемпионата АМТЭК.")
-    parser.add_argument("-o", "--output", type=Path, default=DEFAULT_PDF, help="путь к выходному PDF")
+    parser = argparse.ArgumentParser(description="Собрать PDF с условиями или разборами задач чемпионата АМТЭК.")
+    parser.add_argument("--solutions", action="store_true", help="собрать разборы задач")
+    parser.add_argument("-o", "--output", type=Path, help="путь к выходному PDF")
     parser.add_argument("--browser", help="путь к установленному Chrome, Chromium или Edge")
     args = parser.parse_args()
     try:
@@ -264,9 +294,9 @@ def main():
     except ImportError:
         parser.exit(1, "Для сборки установите pypdf: python -m pip install pypdf\n")
 
-    output = args.output.resolve()
+    output = (args.output or (SOLUTIONS_PDF if args.solutions else PROBLEMS_PDF)).resolve()
     try:
-        build_pdf(args.browser or find_browser(), output, PdfReader)
+        build_pdf(args.browser or find_browser(), output, PdfReader, solutions=args.solutions)
     except (ValueError, OSError, PdfReadError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Сборка PDF не удалась: {error}\n")
     print(output)

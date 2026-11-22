@@ -6,6 +6,7 @@
 Каждая задача — отдельный Maven-модуль. `problemA` … `problemJ` — итоговый набор. В модуле:
 
 - `X - Название.htm` — условие задачи (кодировка windows-1251);
+- `solution.html` — разбор задачи (фрагмент HTML в UTF-8);
 - `src/main/java/solver.java` — эталонное решение;
 - `src/main/java/solver*.java` — альтернативные решения;
 - `src/test/java/ProblemXTest.java` — проверка всех решений на тестах;
@@ -14,18 +15,19 @@
 
 Общий код проверки — модуль `testUtils`.
 
-## Сборка PDF с задачами
+## Сборка PDF с условиями и разборами
 
 Нужны Python 3.10 или новее, пакет `pypdf` и актуальный Chrome, Chromium или Edge.
 
 ```powershell
 py -m pip install pypdf
 py booklet/build.py
+py booklet/build.py --solutions
 ```
 
-Скрипт заново читает условия `.htm` в `problemA` … `problemJ`, встраивает схемы и пересчитывает номера страниц в оглавлении. Он обновляет `amtek-2026-problems.pdf` в корне проекта. Параметры `--output` и `--browser` задают другой путь к PDF и путь к браузеру.
+Первая команда читает условия `.htm`, встраивает схемы и создаёт `amtek-2026-problems.pdf`. Вторая читает разборы `solution.html` и создаёт `amtek-2026-solutions.pdf`. Оба PDF сохраняются в корне проекта и содержат кликабельное оглавление с номерами страниц. Параметры `--output` и `--browser` задают другой путь к PDF и путь к браузеру.
 
-Шаблон `booklet/booklet.html` содержит титульный лист и стили печати. Шаблон `booklet/problem.html` задаёт разметку одной задачи.
+Шаблон `booklet/booklet.html` содержит титульный лист и стили печати. Шаблон `booklet/problem.html` задаёт разметку раздела задачи в обоих PDF.
 
 ## Сборка архивов YANDEX для Яндекс Контеста
 
