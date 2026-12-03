@@ -1,6 +1,6 @@
 import org.junit.Test;
 
-public class ProblemKTest extends TestBase {
+public class ProblemITest extends TestBase {
 
     @Test
     public void solve() {

@@ -3,7 +3,7 @@
 
 ## Структура
 
-Каждая задача — отдельный Maven-модуль. `problemA` … `problemJ` — итоговый набор. В модуле:
+Каждая задача — отдельный Maven-модуль. `problemA` … `problemL` — итоговый набор. В модуле:
 
 - `X - Название.htm` — условие задачи (кодировка windows-1251);
 - `solution.html` — разбор задачи (фрагмент HTML в UTF-8);
@@ -34,12 +34,12 @@ py booklet/build.py --solutions
 Нужен Python 3.10 или новее. Дополнительные пакеты не требуются.
 
 ```powershell
-py -B yandex_contest/build.py                  # весь набор A–J
+py -B yandex_contest/build.py                  # весь набор A–L
 py -B yandex_contest/build.py --problems A E   # только задачи A и E
 ```
 
 Скрипт создаёт по одному архиву `<буква>.yandex.zip` на задачу. Результаты
-появятся в `target/yandex-contest/A-J/problems` или `target/yandex-contest/AE/problems`
+появятся в `target/yandex-contest/A-L/problems` или `target/yandex-contest/AE/problems`
 соответственно. Параметр `--output` задаёт родительский каталог вместо
 `target/yandex-contest`.
 

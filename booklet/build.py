@@ -17,7 +17,7 @@ import tempfile
 
 BOOKLET_DIR = Path(__file__).resolve().parent
 ROOT = BOOKLET_DIR.parent
-LETTERS = "ABCDEFGHIJ"
+LETTERS = "ABCDEFGHIJKL"
 CONTEST_DATE = date(2026, 12, 23)
 CONTEST_TITLE = "открытого чемпионата по программированию лицея АМТЭК"
 PROBLEMS_PDF = ROOT / "amtek-2026-problems.pdf"

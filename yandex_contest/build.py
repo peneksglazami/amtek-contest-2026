@@ -15,7 +15,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parent.parent
-LETTERS = "ABCDEFGHIJ"
+LETTERS = "ABCDEFGHIJKL"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 BLOCK = re.compile(r"<(p|ol|ul)\b[^>]*>(.*?)</\1>", re.I | re.S)
 HEADING = r"<p\b[^>]*>\s*<b>\s*{}\s*</b>\s*</p>"
@@ -220,12 +220,12 @@ def build(letters, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--problems", nargs="+", choices=tuple(LETTERS), default=LETTERS,
-                        metavar="LETTER", help="буквы задач через пробел (A–J)")
+                        metavar="LETTER", help=f"буквы задач через пробел ({LETTERS[0]}–{LETTERS[-1]})")
     parser.add_argument("--output", type=Path, default=ROOT / "target/yandex-contest",
                         help="родительский каталог для результатов сборки")
     args = parser.parse_args()
     letters = sorted(set(args.problems))
-    selection = "A-J" if "".join(letters) == LETTERS else "".join(letters)
+    selection = f"{LETTERS[0]}-{LETTERS[-1]}" if "".join(letters) == LETTERS else "".join(letters)
     try:
         build(letters, args.output.resolve() / selection / "problems")
     except (OSError, ValueError) as error:

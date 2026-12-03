@@ -25,6 +25,8 @@
         <module>problemH</module>
         <module>problemI</module>
         <module>problemJ</module>
+        <module>problemK</module>
+        <module>problemL</module>
         <module>testUtils</module>
     </modules>
 
