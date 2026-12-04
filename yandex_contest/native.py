@@ -111,7 +111,7 @@ def render_statement(title, input_file, time, memory, parts, *, markdown):
     return document.encode("utf-8")
 
 
-def problem_metadata(letter, title, input_file, time, memory, raw, tests):
+def problem_metadata(short_name, title, input_file, time, memory, raw, tests):
     matches = [
         dict(inputPath=f"tests/{name}", answerPath=f"tests/{name}.a", inputExists=True, answerExists=True)
         for name in sorted(tests) if not name.endswith(".a")
@@ -119,7 +119,7 @@ def problem_metadata(letter, title, input_file, time, memory, raw, tests):
     metadata = {
         "problemTypeMeta": "WITH_CHECKER",
         "testFileType": "TEXT",
-        "shortName": letter,
+        "shortName": short_name,
         "defaultLocale": LOCALE,
         "names": {LOCALE: title},
         "statements": [
@@ -173,11 +173,11 @@ def json_bytes(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
-def problem_entries(letter, statement, tests, solution):
+def problem_entries(short_name, statement, tests, solution):
     input_file, time, memory = read_header(statement.header)
     raw, parts = statement_fragments(statement, tests, input_file)
     return {
-        "meta.json": json_bytes(problem_metadata(letter, statement.name, input_file, time, memory, raw, tests)),
+        "meta.json": json_bytes(problem_metadata(short_name, statement.name, input_file, time, memory, raw, tests)),
         f"{STATEMENT_DIR}/parts.json": json_bytes(parts),
         STATEMENT_PATH: render_statement(statement.name, input_file, time, memory, parts, markdown=False),
         f"{STATEMENT_DIR}/texstatement.html": render_statement(statement.name, input_file, time, memory, parts,

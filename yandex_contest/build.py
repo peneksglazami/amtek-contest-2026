@@ -15,7 +15,21 @@ else:
 
 
 ROOT = Path(__file__).resolve().parent.parent
-LETTERS = "ABCDEFGHIJKL"
+SHORT_NAMES = {
+    "A": "dubai_chocolate",
+    "B": "six_seven",
+    "C": "make_2027",
+    "D": "snake",
+    "E": "delivery_rover",
+    "F": "labubomat",
+    "G": "reels_at_recess",
+    "H": "new_year_garland",
+    "I": "robot_laser_tag",
+    "J": "collage",
+    "K": "secret_santa",
+    "L": "gift_wrapping",
+}
+LETTERS = "".join(SHORT_NAMES)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 BLOCK = re.compile(r"<(p|ol|ul)\b[^>]*>(.*?)</\1>", re.I | re.S)
 HEADING = r"<p\b[^>]*>\s*<b>\s*{}\s*</b>\s*</p>"
@@ -203,7 +217,8 @@ def build(letters, output):
                 if not solution.is_file():
                     raise ValueError(f"нет эталонного решения {solution.relative_to(ROOT)}")
                 statement = prepare_statement(letter, sources[0], files)
-                write_zip(staging / f"{letter}.yandex.zip", problem_entries(letter, statement, files, solution))
+                entries = problem_entries(SHORT_NAMES[letter], statement, files, solution)
+                write_zip(staging / f"{letter}.yandex.zip", entries)
             except (ValueError, OSError) as error:
                 raise ValueError(f"{module.name}: {error}") from error
             summaries.append(
