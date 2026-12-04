@@ -61,5 +61,5 @@ mvn test
 Перегенерация тестов задачи X (из каталога `problemX`, после `mvn test-compile`):
 
 ```
-java -cp target/classes;target/test-classes generator
+java -cp "target/classes;target/test-classes" generator
 ```
