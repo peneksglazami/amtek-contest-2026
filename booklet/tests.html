@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>$title — $date</title>
+<style>
+@page {
+    size: A4;
+    margin: 16mm 14mm 15mm;
+    @top-left {
+        content: "АМТЭК   /   Открытый чемпионат по программированию";
+        font: 9pt Arial; color: #35506a;
+        border-bottom: .6pt solid #99adbd; margin-bottom: 4mm;
+    }
+    @top-right {
+        content: "Для жюри    ·    $date";
+        font: 9pt Arial; color: #35506a;
+        border-bottom: .6pt solid #99adbd; margin-bottom: 4mm;
+    }
+    @bottom-left {
+        font: 9pt Arial; color: #35506a;
+        border-top: .6pt solid #99adbd; margin-top: 3mm;
+    }
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font: 9pt Arial; color: #35506a;
+        border-top: .6pt solid #99adbd; margin-top: 3mm;
+    }
+}
+@page cover {
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+}
+$problem_footers
+:root {
+    font: 10pt/1.22 Arial, sans-serif; color: #182d3e;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    --ink: #183b55; --accent: #066963; --rule: #c8d5dd;
+}
+body, h1, h2, ol, p { margin: 0; padding: 0; }
+.cover { page: cover; margin: 7mm 7mm 0; border-top: 2pt solid var(--ink); }
+.meta, header, .toc a, .index { display: flex; align-items: baseline; }
+.meta { justify-content: space-between; padding-top: 4mm; color: var(--accent); font-weight: bold; }
+.cover h1 { margin: 15mm 0 2mm; font: bold 30pt/1.1 "Times New Roman"; color: var(--ink); }
+.cover p { font-size: 11pt; line-height: 1.44; color: #35506a; }
+.index { justify-content: space-between; padding: 0 2mm 2mm; margin-top: 13mm;
+    border-bottom: 1.1pt solid var(--ink); font-size: 9.5pt; color: #35506a; }
+h2 { font: bold 12pt Arial; color: var(--ink); }
+.toc { list-style: none; }
+.toc a { text-decoration: none; color: inherit; padding: 2.75mm 2mm;
+    border-bottom: .5pt solid var(--rule); font-size: 11pt; }
+.toc b { width: 11mm; color: var(--accent); }
+.toc .page-number { margin-left: auto; font-variant-numeric: tabular-nums; }
+.guide { margin-top: 12mm; border-left: 2pt solid var(--accent); padding: 1mm 0 1mm 5mm; }
+.guide p { margin-top: 2mm; font-size: 10.5pt; }
+.guide code { font-size: 10.5pt; }
+article { break-before: page; --in: 28%; --out: 18%; --pad: 1.45mm; }
+header { align-items: center; margin: 0 0 2.5mm; }
+header span {
+    background: var(--ink); color: white; height: 10mm; width: 10mm;
+    font: bold 15pt/10mm Arial; text-align: center; margin-right: 3.5mm;
+}
+header h1 { font: bold 21pt/1.08 "Times New Roman"; color: var(--ink); }
+header b { margin-left: auto; font-size: 10pt; color: var(--accent); }
+.intro { margin: 0 0 3.6mm; color: #35506a; line-height: 1.32; }
+table { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: 9.5pt; line-height: 1.15; }
+col.number { width: 8%; }
+col.input { width: var(--in); }
+col.output { width: var(--out); }
+thead { display: table-header-group; }
+thead th { text-align: left; background: var(--ink); color: white; padding: 1.6mm 1.45mm; font-size: 9pt; }
+thead th:first-child { text-align: center; padding-inline: .5mm; }
+tr { break-inside: avoid; }
+tbody th, td { padding: var(--pad) 1.45mm; vertical-align: middle; border-bottom: .45pt solid var(--rule); }
+tbody th { font-size: 9pt; color: #506b80; }
+tbody tr:nth-child(even) { background: #f1f5f8; }
+tbody td { border-left: .4pt solid #d6e0e7; }
+strong, .newline { color: var(--accent); }
+code { font: 9.4pt/1.13 Consolas, monospace; color: #0e2940; overflow-wrap: anywhere; }
+em { color: #365971; font-size: 9.2pt; }
+.newline { font: bold 9pt/1 "Segoe UI Symbol", Arial; }
+td:nth-child(3) code { font-weight: bold; }
+#problem-A, #problem-B { --pad: 1.8mm; }
+#problem-A { --in: 24%; --out: 17%; }
+#problem-B { --in: 29%; --out: 14%; }
+#problem-C { --in: 30%; --out: 14%; --pad: 1.42mm; }
+#problem-D { --in: 17%; --out: 19%; --pad: 1.12mm; }
+#problem-E { --in: 31%; --out: 14%; --pad: .73mm; }
+#problem-F { --in: 24%; --out: 23%; --pad: .55mm; }
+#problem-G { --in: 23%; --out: 14%; --pad: .75mm; }
+#problem-H { --in: 29%; --out: 13%; --pad: .71mm; }
+#problem-I { --in: 31%; --out: 16%; --pad: .63mm; }
+#problem-J { --in: 20%; --out: 14%; --pad: 1.1mm; }
+#problem-K { --in: 25%; --out: 15%; --pad: .57mm; }
+#problem-L { --in: 34%; --out: 13%; --pad: .9mm; }
+</style>
+</head>
+<body>
+<section class="cover">
+    <div class="meta"><span>ЛИЦЕЙ АМТЭК &nbsp; / &nbsp; МАТЕРИАЛЫ ДЛЯ ЖЮРИ</span><time datetime="$iso_date">$date</time></div>
+    <h1>$document_kind</h1>
+    <p>Открытый чемпионат по программированию лицея АМТЭК<br>
+    Задачи A–L &nbsp; · &nbsp; $total тестов с ответами и комментариями</p>
+    <nav>
+        <div class="index"><h2>Задачи</h2><span>Страница</span></div>
+        <ol class="toc">$contents</ol>
+    </nav>
+    <div class="guide">
+        <h2>Как читать таблицы</h2>
+        <p>Номер теста совпадает с именем файла в наборе задачи. Первые тесты с пометкой <strong>«Пример»</strong> взяты из условия.</p>
+        <p>Знак <span class="newline">↵</span> обозначает переход на новую строку. Длинные входы описаны <em>курсивом</em>. Все ответы приведены полностью.</p>
+    </div>
+</section>
+$problems
+</body>
+</html>

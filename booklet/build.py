@@ -23,25 +23,32 @@ CONTEST_DATE = date(2026, 12, 23)
 CONTEST_TITLE = "открытого чемпионата по программированию лицея АМТЭК"
 PROBLEMS_PDF = ROOT / "amtek-2026-problems.pdf"
 SOLUTIONS_PDF = ROOT / "amtek-2026-solutions.pdf"
+TESTS_PDF = ROOT / "amtek-2026-tests.pdf"
 
 
-def make_examples(match):
-    rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", match[0], re.S | re.I)
+def example_values(table):
+    rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.S | re.I)
     if len(rows) < 2:
         raise ValueError("в таблице примеров ожидаются заголовок и хотя бы один пример")
 
-    examples = []
     for row in rows[1:]:
         cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S | re.I)
         if len(cells) != 2:
             raise ValueError("в примере ожидаются столбцы входных и выходных данных")
-        formatted = []
+        values = []
         for cell in cells:
             lines = re.findall(r"<p\b[^>]*>(.*?)</p>", cell, re.S | re.I)
             if not lines or any(re.search(r"<[a-z/]", line, re.I) for line in lines):
                 raise ValueError("в ячейке примера ожидается один HTML-абзац на строку данных")
             data = "\n".join(unescape(line).strip() for line in lines)
-            formatted.append(f"<td><pre>{escape(data)}</pre></td>")
+            values.append(data)
+        yield tuple(values)
+
+
+def make_examples(match):
+    examples = []
+    for pair in example_values(match[0]):
+        formatted = [f"<td><pre>{escape(data)}</pre></td>" for data in pair]
         examples.append("<tr>" + "".join(formatted) + "</tr>")
     return (
         '<h2 class="examples-heading">Примеры</h2>'
@@ -259,15 +266,29 @@ def save_pdf(pdf_file, output):
         staged_path.unlink(missing_ok=True)
 
 
-def build_pdf(browser, output, pdf_reader, solutions=False, reserve=False):
-    booklet_template = Template((BOOKLET_DIR / "booklet.html").read_text(encoding="utf-8"))
-    problem_template = Template((BOOKLET_DIR / "problem.html").read_text(encoding="utf-8"))
-    load_section = load_solution if solutions else load_problem
-    document_kind = "Разбор задач" if solutions else "Задачи"
-    if reserve:
-        document_kind = "Разбор резервных задач" if solutions else "Резервные задачи"
+def build_pdf(browser, output, pdf_reader, solutions=False, reserve=False, tests=False):
     letters = RESERVE if reserve else LETTERS
-    problems = {letter: load_section(letter, problem_template) for letter in letters}
+    if tests:
+        if __package__:
+            from .test_tables import load_tables
+        else:
+            from test_tables import load_tables
+
+        document_kind = "Тесты основного тура"
+        sources = {}
+        for letter in letters:
+            path = problem_source(letter)
+            html = path.read_text(encoding="cp1251")
+            sources[letter] = (path.parent, problem_name(letter, html), list(example_values(html)))
+        booklet_template, problems = load_tables(BOOKLET_DIR, sources)
+    else:
+        booklet_template = Template((BOOKLET_DIR / "booklet.html").read_text(encoding="utf-8"))
+        problem_template = Template((BOOKLET_DIR / "problem.html").read_text(encoding="utf-8"))
+        load_section = load_solution if solutions else load_problem
+        document_kind = "Разбор задач" if solutions else "Задачи"
+        if reserve:
+            document_kind = "Разбор резервных задач" if solutions else "Резервные задачи"
+        problems = {letter: load_section(letter, problem_template) for letter in letters}
     with tempfile.TemporaryDirectory(prefix="amtek-booklet-") as directory:
         work = Path(directory).resolve()
         html_file = work / "booklet.html"
@@ -287,12 +308,16 @@ def build_pdf(browser, output, pdf_reader, solutions=False, reserve=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Собрать PDF с условиями или разборами задач чемпионата АМТЭК.")
-    parser.add_argument("--solutions", action="store_true", help="собрать разборы задач")
+    parser = argparse.ArgumentParser(description="Собрать PDF с условиями, разборами или тестами чемпионата АМТЭК.")
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument("--solutions", action="store_true", help="собрать разборы задач")
+    kind.add_argument("--tests", action="store_true", help="собрать таблицы тестов основного тура для жюри")
     parser.add_argument("--reserve", action="store_true", help="собрать только резервные задачи M–P")
     parser.add_argument("-o", "--output", type=Path, help="путь к выходному PDF")
     parser.add_argument("--browser", help="путь к установленному Chrome, Chromium или Edge")
     args = parser.parse_args()
+    if args.tests and args.reserve:
+        parser.error("таблицы тестов доступны только для основного тура")
     try:
         from pypdf import PdfReader
         from pypdf.errors import PdfReadError
@@ -300,11 +325,14 @@ def main():
         parser.exit(1, "Для сборки установите pypdf: python -m pip install pypdf\n")
 
     default = SOLUTIONS_PDF if args.solutions else PROBLEMS_PDF
+    if args.tests:
+        default = TESTS_PDF
     if args.reserve:
         default = default.with_name(default.stem + "-reserve.pdf")
     output = (args.output or default).resolve()
     try:
-        build_pdf(args.browser or find_browser(), output, PdfReader, solutions=args.solutions, reserve=args.reserve)
+        build_pdf(args.browser or find_browser(), output, PdfReader,
+                  solutions=args.solutions, reserve=args.reserve, tests=args.tests)
     except (ValueError, OSError, PdfReadError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Сборка PDF не удалась: {error}\n")
     print(output)

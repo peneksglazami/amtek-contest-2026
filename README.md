@@ -23,7 +23,7 @@
 
 Общий код проверки — модуль `testUtils`.
 
-## Сборка PDF с условиями и разборами
+## Сборка PDF с условиями, разборами и тестами
 
 Нужны Python 3.10 или новее, пакет `pypdf` и актуальный Chrome, Chromium или Edge.
 
@@ -33,9 +33,12 @@ py booklet/build.py
 py booklet/build.py --solutions
 py booklet/build.py --reserve
 py booklet/build.py --reserve --solutions
+py -B booklet/build.py --tests
 ```
 
 Первая команда сборки читает условия `.htm`, встраивает схемы и создаёт `amtek-2026-problems.pdf`. Вторая читает разборы `solution.html` и создаёт `amtek-2026-solutions.pdf`. Флаг `--reserve` создаёт отдельные файлы `amtek-2026-problems-reserve.pdf` и `amtek-2026-solutions-reserve.pdf`. Все PDF сохраняются в корне проекта и содержат кликабельное оглавление с номерами страниц. Параметры `--output` и `--browser` задают другой путь к PDF и путь к браузеру.
+
+Команда с `--tests` создаёт [таблицы тестов основного тура для жюри](amtek-2026-tests.pdf). Входы и ответы берутся из `src/test/resources` каждой задачи. Примеры сверяются с условиями. Для длинных входов в таблице указаны размеры данных. Если меняете тесты, проверьте комментарии в `booklet/test-notes.txt`. Строка с буквой задачи поясняет формат, а строки с буквой и номером содержат комментарии к тестам. Оформление таблиц задаёт `booklet/tests.html`.
 
 Шаблон `booklet/booklet.html` содержит титульный лист и стили печати. Шаблон `booklet/problem.html` задаёт разметку раздела задачи в обоих PDF.
 
