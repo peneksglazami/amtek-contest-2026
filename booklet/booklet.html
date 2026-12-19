@@ -74,16 +74,14 @@ sub, sup { line-height: 0; }
 .samples td { vertical-align: top; }
 .samples pre { margin: 0; font: 10pt/1.13 Consolas, monospace; }
 .diagram { margin: 2mm auto 2.5mm; break-inside: avoid; text-align: center; }
-article[id="problem-A"]:has(.limits) { line-height: 1.10; }
-article[id="problem-A"]:has(.limits) p { margin-bottom: 1.3mm; }
-article[id="problem-A"] .diagram img { max-height: 44mm; }
-article[id="problem-H"] .diagram img { max-height: 43mm; }
-#problem-D .input-heading,
-#problem-E .examples-heading,
-#problem-F .examples-heading,
-#problem-G .examples-heading,
-#problem-I .examples-heading,
-#problem-J .examples-heading { break-before: page; margin-top: 1mm; }
+#problem-G:has(.limits), #problem-E:has(.limits) { line-height: 1.10; }
+#problem-G:has(.limits) p, #problem-E:has(.limits) p { margin-bottom: 1.3mm; }
+#problem-G .diagram img { max-height: 44mm; }
+#problem-E .samples th, #problem-E .samples td { padding-block: .7mm; }
+#problem-E .samples pre { line-height: 1.04; }
+#problem-E .diagram img { max-height: 48mm; }
+#problem-O .diagram img { max-height: 43mm; }
+#problem-M .input-heading, #problem-N .examples-heading { break-before: page; margin-top: 1mm; }
 .diagram img { display: block; width: auto; height: auto; max-width: 100%; max-height: 59mm; margin: auto; }
 $problem_footers
 </style>
@@ -91,7 +89,7 @@ $problem_footers
 <body>
     <section class="cover">
         <h1>$document_kind открытого чемпионата<br>по программированию<br>лицея АМТЭК</h1>
-        <time datetime="$iso_date">$date</time>
+        <time datetime="$iso_date">$date · 3 часа · стандартный ввод и вывод</time>
         <nav aria-labelledby="contents">
             <h2 id="contents">Содержание</h2>
             <ol class="toc">

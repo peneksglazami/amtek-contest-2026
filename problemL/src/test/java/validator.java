@@ -10,7 +10,7 @@ public class validator {
             throw new IllegalArgumentException("Ожидалось количество коробок");
         }
         int n = Integer.parseInt(lines[0]);
-        if (n > 1000 || lines.length != n + 1) {
+        if (n > 500 || lines.length != n + 1) {
             throw new IllegalArgumentException("Некорректное количество коробок");
         }
         for (int i = 1; i <= n; i++) {

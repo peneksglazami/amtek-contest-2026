@@ -1,35 +1,53 @@
-import java.util.HashSet;
-import java.util.Set;
-import java.util.regex.Pattern;
-
+/**
+ * Валидатор входа задачи "K - Рилсы на перемене".
+ * <p>
+ * Формат: первая строка "N T", затем ровно N строк "d f"; числа целые, через один пробел,
+ * без ведущих нулей, строки разделены CRLF (допускается один CRLF в конце файла).
+ * 1 &lt;= N &lt;= 200, 1 &lt;= T &lt;= 1000, 1 &lt;= d &lt;= 10^4, 0 &lt;= f &lt;= 10^6.
+ */
 public class validator {
-    private static final Pattern PAIR = Pattern.compile("(?:0|[1-9][0-9]{0,4}) (?:0|[1-9][0-9]{0,4})");
 
     static void validate(String input) {
-        String[] lines = input.split("\\r?\\n", -1);
-        int[] size = readPair(lines[0]);
-        int n = size[0];
-        int m = size[1];
-        if (n < 1 || n > 20000 || m > 20000 || lines.length != m + 1) {
-            throw new IllegalArgumentException("Некорректное число участников или записей");
+        String text = input;
+        if (text.endsWith("\r\n")) {
+            text = text.substring(0, text.length() - 2);
         }
-        Set<String> pairs = new HashSet<>();
-        for (int i = 1; i <= m; i++) {
-            int[] pair = readPair(lines[i]);
-            if (pair[0] < 1 || pair[0] > n || pair[1] < 1 || pair[1] > n) {
-                throw new IllegalArgumentException("Номер участника вне диапазона в строке " + (i + 1));
-            }
-            if (!pairs.add(lines[i])) {
-                throw new IllegalArgumentException("Повтор пары в строке " + (i + 1) + ": " + lines[i]);
-            }
+        if (text.replace("\r\n", "").indexOf('\r') >= 0 || text.replace("\r\n", "").indexOf('\n') >= 0) {
+            throw new IllegalArgumentException("Строки должны разделяться CRLF");
+        }
+        String[] lines = text.split("\r\n", -1);
+        String[] first = splitPair(lines[0], 1);
+        long n = parse(first[0], 1, 200, "N");
+        parse(first[1], 1, 1000, "T");
+        if (lines.length != n + 1) {
+            throw new IllegalArgumentException("Ожидалось " + (n + 1) + " строк, получено " + lines.length);
+        }
+        for (int i = 1; i <= n; i++) {
+            String[] pair = splitPair(lines[i], i + 1);
+            parse(pair[0], 1, 10000, "d[" + i + "]");
+            parse(pair[1], 0, 1000000, "f[" + i + "]");
         }
     }
 
-    private static int[] readPair(String line) {
-        if (!PAIR.matcher(line).matches()) {
-            throw new IllegalArgumentException("Ожидалась строка из двух целых чисел: " + line);
+    private static String[] splitPair(String line, int lineNo) {
+        if (!line.matches("[0-9]+ [0-9]+")) {
+            throw new IllegalArgumentException("Строка " + lineNo + ": ожидались два целых числа через пробел: \""
+                    + line + "\"");
         }
-        int space = line.indexOf(' ');
-        return new int[]{Integer.parseInt(line.substring(0, space)), Integer.parseInt(line.substring(space + 1))};
+        return line.split(" ");
+    }
+
+    private static long parse(String token, long min, long max, String name) {
+        if (token.length() > 1 && token.charAt(0) == '0') {
+            throw new IllegalArgumentException(name + " с ведущим нулём: " + token);
+        }
+        if (token.length() > 8) {
+            throw new IllegalArgumentException(name + " слишком длинное: " + token);
+        }
+        long value = Long.parseLong(token);
+        if (value < min || value > max) {
+            throw new IllegalArgumentException(name + " = " + value + " вне диапазона [" + min + ", " + max + "]");
+        }
+        return value;
     }
 }

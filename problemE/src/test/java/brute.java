@@ -1,35 +1,31 @@
 import java.io.PrintStream;
 import java.util.Scanner;
 
-/**
- * Перебор для задачи "E - Ровер-доставщик": прямая симуляция всех K * |S| команд.
- */
+/** Проверяем каждую неупорядоченную пару один раз, обновляя оба счётчика. */
 public class brute {
-
     static void solve(Scanner in, PrintStream out) {
-        String s = in.next();
-        long k = in.nextLong();
-        int[] dx = {0, 1, 0, -1};
-        int[] dy = {1, 0, -1, 0};
-        long x = 0;
-        long y = 0;
-        int dir = 0;
-        long best = 0;
-        for (long pass = 0; pass < k; pass++) {
-            for (int i = 0; i < s.length(); i++) {
-                char c = s.charAt(i);
-                if (c == 'F') {
-                    x += dx[dir];
-                    y += dy[dir];
-                } else if (c == 'L') {
-                    dir = (dir + 3) % 4;
-                } else if (c == 'R') {
-                    dir = (dir + 1) % 4;
+        int n = in.nextInt();
+        int r = in.nextInt();
+        int[] x = new int[n];
+        int[] y = new int[n];
+        int[] count = new int[n];
+        for (int i = 0; i < n; i++) {
+            x[i] = in.nextInt();
+            y[i] = in.nextInt();
+            count[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (Math.hypot(x[i] - x[j], y[i] - y[j]) <= r) {
+                    count[i]++;
+                    count[j]++;
                 }
-                best = Math.max(best, Math.abs(x) + Math.abs(y));
             }
         }
-        out.println(x + " " + y);
-        out.println(best);
+        int best = n - 1;
+        for (int i = n - 2; i >= 0; i--) {
+            if (count[i] >= count[best]) {
+                best = i;
+            }
+        }
+        out.println((best + 1) + " " + count[best]);
     }
 }

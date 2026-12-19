@@ -29,25 +29,20 @@ def read_header(header):
             raise ValueError(f"нет поля «{label}»")
         return " ".join(unescape(match[1]).split())
 
-    input_file = field("Входной файл")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+", input_file):
-        raise ValueError(f"неподдерживаемое имя входного файла: {input_file!r}")
-    output = field("Выходной файл")
-    if not output.startswith("стандартный поток вывода"):
-        raise ValueError(f"неподдерживаемый режим вывода: {output!r}")
+    if field("Ввод") != "стандартный ввод" or field("Вывод") != "стандартный вывод":
+        raise ValueError("ожидаются стандартный ввод и вывод")
     time = re.fullmatch(r"([1-9]\d*) секунд(?:а|ы)?(?: на тест)?", field("Ограничение по времени"))
     memory = re.fullmatch(r"([1-9]\d*) МБ", field("Ограничение по памяти"), flags=re.I)
     if not time or not memory:
         raise ValueError("ожидаются лимиты в секундах и мегабайтах")
-    return input_file, int(time[1]), int(memory[1])
+    return int(time[1]), int(memory[1])
 
 
-def sample_tables(tests, count, input_file):
-    output_label = "Стандартный поток вывода"
-    markdown = ["## Примеры", "", f"| {input_file} | {output_label} |", "| --- | --- |"]
+def sample_tables(tests, count):
+    markdown = ["## Примеры", "", "| Ввод | Вывод |", "| --- | --- |"]
     rendered = [
         '<h2 id="примеры">Примеры</h2>',
-        f"<table><thead><tr><th>{escape(input_file)}</th><th>{output_label}</th></tr></thead><tbody>",
+        "<table><thead><tr><th>Ввод</th><th>Вывод</th></tr></thead><tbody>",
     ]
     for index in range(1, count + 1):
         number = f"{index:02}"
@@ -60,8 +55,8 @@ def sample_tables(tests, count, input_file):
     return "\n".join(markdown), "\n".join(rendered)
 
 
-def statement_fragments(statement, tests, input_file):
-    markdown_examples, html_examples = sample_tables(tests, statement.sample_count, input_file)
+def statement_fragments(statement, tests):
+    markdown_examples, html_examples = sample_tables(tests, statement.sample_count)
     raw = {key: statement.markdown[name] for name, key in SECTIONS.items()}
     raw.update(interaction=None, scoring=None, showLimits=None)
     raw["outputFormat"] += "\n\n" + markdown_examples
@@ -78,12 +73,12 @@ def statement_fragments(statement, tests, input_file):
     return raw, parts
 
 
-def render_statement(title, input_file, time, memory, parts, *, markdown):
+def render_statement(title, time, memory, parts, *, markdown):
     rows = []
     for kind, label, value in (
         ("time-limit", "Ограничение времени", f"{time} с"),
         ("memory-limit", "Ограничение памяти", f"{memory} Мб"),
-        ("input-file", "Ввод", input_file),
+        ("input-file", "Ввод", "стандартный ввод"),
         ("output-file", "Вывод", "стандартный вывод"),
     ):
         rows.append(f'<tr class="{kind}"><td class="property-title">{label}</td><td>{escape(value)}</td></tr>')
@@ -111,7 +106,7 @@ def render_statement(title, input_file, time, memory, parts, *, markdown):
     return document.encode("utf-8")
 
 
-def problem_metadata(short_name, title, input_file, time, memory, raw, tests):
+def problem_metadata(short_name, title, time, memory, raw, tests):
     matches = [
         dict(inputPath=f"tests/{name}", answerPath=f"tests/{name}.a", inputExists=True, answerExists=True)
         for name in sorted(tests) if not name.endswith(".a")
@@ -126,7 +121,7 @@ def problem_metadata(short_name, title, input_file, time, memory, raw, tests):
             dict(locale=LOCALE, type="MARKDOWN", path=STATEMENT_PATH,
                  texStatement=None, markdownStatement=None, rawStatement=raw)
         ],
-        "fileSet": dict(inputFile=input_file, outputFile="", redirectStdin=False, redirectStdout=True),
+        "fileSet": dict(inputFile="", outputFile="", redirectStdin=True, redirectStdout=True),
         "solutionLimits": limits(time * 1000, 100000, memory * MIB, 64 * MIB),
         "compilerGroupLimits": [],
         "testSets": [
@@ -174,13 +169,13 @@ def json_bytes(value):
 
 
 def problem_entries(short_name, statement, tests, solution):
-    input_file, time, memory = read_header(statement.header)
-    raw, parts = statement_fragments(statement, tests, input_file)
+    time, memory = read_header(statement.header)
+    raw, parts = statement_fragments(statement, tests)
     return {
-        "meta.json": json_bytes(problem_metadata(short_name, statement.name, input_file, time, memory, raw, tests)),
+        "meta.json": json_bytes(problem_metadata(short_name, statement.name, time, memory, raw, tests)),
         f"{STATEMENT_DIR}/parts.json": json_bytes(parts),
-        STATEMENT_PATH: render_statement(statement.name, input_file, time, memory, parts, markdown=False),
-        f"{STATEMENT_DIR}/texstatement.html": render_statement(statement.name, input_file, time, memory, parts,
+        STATEMENT_PATH: render_statement(statement.name, time, memory, parts, markdown=False),
+        f"{STATEMENT_DIR}/texstatement.html": render_statement(statement.name, time, memory, parts,
                                                              markdown=True),
         SOLUTION_PATH: solution,
         **{f"tests/{name}": path for name, path in tests.items()},

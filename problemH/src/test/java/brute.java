@@ -1,36 +1,35 @@
 import java.io.PrintStream;
+import java.util.HashSet;
 import java.util.Scanner;
+import java.util.Set;
 
 /**
- * Переборное решение задачи "H - Новогодняя гирлянда" для маленьких T.
- * <p>
- * Проходим по всем секундам 1..T и для каждой проверяем каждую лампочку. O(T * N).
+ * Переборное решение задачи "H - Лабубомат": перебираем длину L = 1..n и начало i = 1..n
+ * и явно собираем множество фигурок в коробках i, i+1, ..., i+L-1 по кругу.
+ * Первая подошедшая пара (L, i) и есть ответ. O(n^3).
  */
 public class brute {
 
     static void solve(Scanner in, PrintStream out) {
-        int n = in.nextInt();
-        long t = in.nextLong();
-        long[] p = new long[n];
+        String s = in.next();
+        int n = s.length();
+        Set<Character> all = new HashSet<>();
         for (int i = 0; i < n; i++) {
-            p[i] = in.nextLong();
+            all.add(s.charAt(i));
         }
-        long any = 0;
-        long all = 0;
-        for (long k = 1; k <= t; k++) {
-            int lit = 0;
-            for (int i = 0; i < n; i++) {
-                if (k % p[i] == 0) {
-                    lit++;
+        for (int len = 1; len <= n; len++) {
+            for (int start = 1; start <= n; start++) {
+                Set<Character> got = new HashSet<>();
+                for (int k = 0; k < len; k++) {
+                    int box = (start - 1 + k) % n + 1;
+                    got.add(s.charAt(box - 1));
+                }
+                if (got.equals(all)) {
+                    out.print(len + " " + start);
+                    return;
                 }
             }
-            if (lit > 0) {
-                any++;
-            }
-            if (lit == n) {
-                all++;
-            }
         }
-        out.print(any + " " + all);
+        throw new IllegalStateException("ответ не найден");
     }
 }

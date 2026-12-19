@@ -1,74 +1,61 @@
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.PrintStream;
 import java.util.Scanner;
 
 /**
- * Решение задачи "H - Новогодняя гирлянда".
+ * Решение задачи "H - Лабубомат".
  * <p>
- * Количество секунд 1..T, кратных всем числам подмножества S, равно T / НОК(S).
- * Количество секунд, когда горит хотя бы одна лампочка, считается по формуле
- * включений-исключений: сумма по непустым S числа (-1)^(|S|+1) * T / НОК(S).
- * НОК подмножества получается из НОК подмножества без младшего элемента:
- * НОК(a, b) = a / НОД(a, b) * b. Если НОК превысил T, вклад подмножества и всех его
- * надмножеств равен 0, поэтому вместо НОК храним признак «больше T» (значение T + 1)
- * и не допускаем переполнения: a / g * b &gt; T проверяется как a / g &gt; T / b.
- * Второе число — T / НОК(всех p_i). Сложность O(2^N * log(max p)).
+ * Коробки стоят по кругу, поэтому мысленно удваиваем строку: символ с индексом j (0-based)
+ * равен S[j mod n]. Для каждого начала left = 0..n-1 по возрастанию находим наименьший
+ * правый конец right, при котором окно [left, right) содержит все виды фигурок, встречающиеся
+ * в строке (окно длины n их заведомо содержит). Правый конец при росте left не убывает —
+ * классические два указателя со счётчиками 26 букв. Обновляем ответ только при строго меньшей
+ * длине, поэтому среди окон минимальной длины запоминается окно с наименьшим началом.
+ * Сложность O(n) по времени и памяти.
  */
 public class solver {
 
-    public static void main(String[] args) throws FileNotFoundException {
-        try (Scanner in = new Scanner(new File("input.txt"))) {
+    public static void main(String[] args) {
+        try (Scanner in = new Scanner(System.in)) {
             solve(in, System.out);
         }
     }
 
     static void solve(Scanner in, PrintStream out) {
-        int n = in.nextInt();
-        long t = in.nextLong();
-        long[] p = new long[n];
+        String s = in.next();
+        int n = s.length();
+        int[] c = new int[n];
+        boolean[] present = new boolean[26];
+        int kinds = 0;
         for (int i = 0; i < n; i++) {
-            p[i] = in.nextLong();
-        }
-
-        long over = t + 1;
-        long[] lcm = new long[1 << n];
-        lcm[0] = 1;
-        long any = 0;
-        for (int mask = 1; mask < (1 << n); mask++) {
-            int low = Integer.numberOfTrailingZeros(mask);
-            long prev = lcm[mask & (mask - 1)];
-            lcm[mask] = prev > t ? over : lcmCapped(prev, p[low], t);
-            if (lcm[mask] <= t) {
-                // промежуточные суммы могут выйти за long, но итог помещается в long,
-                // а сложение long в Java идёт по модулю 2^64
-                if (Integer.bitCount(mask) % 2 == 1) {
-                    any += t / lcm[mask];
-                } else {
-                    any -= t / lcm[mask];
-                }
+            c[i] = s.charAt(i) - 'a';
+            if (!present[c[i]]) {
+                present[c[i]] = true;
+                kinds++;
             }
         }
-        long full = lcm[(1 << n) - 1];
-        long all = full > t ? 0 : t / full;
-        out.print(any + " " + all);
-    }
 
-    private static long lcmCapped(long a, long b, long t) {
-        long g = gcd(a, b);
-        long x = a / g;
-        if (x > t / b) {
-            return t + 1;
+        int[] cnt = new int[26];
+        int have = 0;
+        int right = 0;
+        int bestLen = n + 1;
+        int bestStart = 0;
+        for (int left = 0; left < n; left++) {
+            while (have < kinds) {
+                int x = c[right % n];
+                if (cnt[x]++ == 0) {
+                    have++;
+                }
+                right++;
+            }
+            if (right - left < bestLen) {
+                bestLen = right - left;
+                bestStart = left;
+            }
+            int x = c[left];
+            if (--cnt[x] == 0) {
+                have--;
+            }
         }
-        return x * b;
-    }
-
-    private static long gcd(long a, long b) {
-        while (b != 0) {
-            long r = a % b;
-            a = b;
-            b = r;
-        }
-        return a;
+        out.print(bestLen + " " + (bestStart + 1));
     }
 }

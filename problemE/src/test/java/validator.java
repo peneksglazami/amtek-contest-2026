@@ -1,36 +1,40 @@
-/**
- * Валидатор входа задачи "E - Ровер-доставщик".
- * <p>
- * Формат: первая строка — S (1..100000 символов из F, L, R), вторая — K (1..10^9, без ведущих нулей).
- * Строки разделены CRLF, лишних пробелов, строк и перевода строки в конце нет.
- */
+import java.util.HashSet;
+import java.util.Set;
+
 public class validator {
-
-    static final int MAX_LEN = 100000;
-    static final long MAX_K = 1000000000L;
-
     static void validate(String input) {
         String[] lines = input.split("\r\n", -1);
-        if (lines.length != 2) {
-            throw new IllegalArgumentException("ожидается ровно 2 строки, разделённые CRLF, найдено " + lines.length);
+        String[] header = lines[0].split(" ", -1);
+        if (header.length != 2) {
+            throw new IllegalArgumentException("Ожидались N и R");
         }
-        String s = lines[0];
-        if (s.isEmpty() || s.length() > MAX_LEN) {
-            throw new IllegalArgumentException("длина S вне диапазона [1, " + MAX_LEN + "]: " + s.length());
+        int n = number(header[0], 1, 500);
+        number(header[1], 1, 10000);
+        if (lines.length != n + 1) {
+            throw new IllegalArgumentException("Ожидалось пар координат: " + n);
         }
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c != 'F' && c != 'L' && c != 'R') {
-                throw new IllegalArgumentException("недопустимый символ в S в позиции " + (i + 1) + ": код " + (int) c);
+        Set<String> seen = new HashSet<>();
+        for (int i = 1; i <= n; i++) {
+            String[] xy = lines[i].split(" ", -1);
+            if (xy.length != 2) {
+                throw new IllegalArgumentException("Неверный формат координат ёлки " + i);
+            }
+            number(xy[0], -10000, 10000);
+            number(xy[1], -10000, 10000);
+            if (!seen.add(lines[i])) {
+                throw new IllegalArgumentException("Повтор координат ёлки " + i);
             }
         }
-        String ks = lines[1];
-        if (!ks.matches("[1-9][0-9]{0,9}")) {
-            throw new IllegalArgumentException("K не является положительным целым без ведущих нулей: '" + ks + "'");
+    }
+
+    private static int number(String token, int min, int max) {
+        if (!token.matches("0|-?[1-9][0-9]{0,4}")) {
+            throw new IllegalArgumentException("Неверная запись числа " + token);
         }
-        long k = Long.parseLong(ks);
-        if (k < 1 || k > MAX_K) {
-            throw new IllegalArgumentException("K вне диапазона [1, " + MAX_K + "]: " + k);
+        int value = Integer.parseInt(token);
+        if (value < min || value > max) {
+            throw new IllegalArgumentException("Число вне диапазона: " + token);
         }
+        return value;
     }
 }

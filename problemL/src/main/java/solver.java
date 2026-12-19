@@ -1,5 +1,3 @@
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -7,8 +5,8 @@ import java.util.Scanner;
 
 /** Решение задачи «Упаковка подарков». */
 public class solver {
-    public static void main(String[] args) throws FileNotFoundException {
-        try (Scanner in = new Scanner(new File("input.txt"))) {
+    public static void main(String[] args) {
+        try (Scanner in = new Scanner(System.in)) {
             solve(in, System.out);
         }
     }

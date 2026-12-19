@@ -1,154 +1,123 @@
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 import java.util.Scanner;
 
 /**
- * Генератор тестов задачи "C - Сделай 2027". Запуск из каталога problemC.
- *
- * <pre>
- * 01 — пример 1: 20261 (2026+1), ответ 1
- * 02 — пример 2: 20270 (2027+0 и 2027-0 — разные способы), ответ 2
- * 03 — пример 3: 2010017 (ведущие нули: 017 = 17), ответ 3
- * 04 — 2027: единственный способ — вообще без знаков, ответ 1
- * 05 — минимальная длина 2: 20, ответ 0
- * 06 — 2026: способов нет, ответ 0
- * 07 — 02027: строка начинается с нуля, склейка всего в 02027 = 2027 тоже считается, ответ 2
- * 08 — 0000002027: длинная серия ведущих нулей (с унарным минусом получилось бы вдвое больше), ответ 365
- * 09 — 2000000027 (пример из плана), ответ 81
- * 10 — 2027000000: самый большой найденный ответ, 486
- * 11 — 4294969323 = 2^32 + 2027: в int склейка всех цифр превращается в 2027, ответ 0
- * 12 — 8589936619 = 2 * 2^32 + 2027: то же, ответ 0
- * 13 — 2718281828: склейка всех цифр не помещается в int, ответ 2
- * 14 — 1999912025: нужны отрицательные промежуточные суммы (1-9999+12025), ответ 17
- * 15 — 210003025: единственный способ 2-1000+3025 проходит через отрицательную сумму, ответ 1
- * 16 — 3330102023: знак перед первой цифрой запрещён (иначе 30), ответ 21
- * 17 — 1120252: знак перед первой цифрой запрещён (иначе 2), ответ 1
- * 18 — 0160002020: много нулей в середине, ответ 54
- * 19-24 — случайные строки длины 5, 6, 8, 9, 10, 10, построенные от выражения, равного 2027 (ответ не меньше 1)
- * </pre>
+ * 01–02: примеры. 03–06: пустой список, подарок себе, обмен вдвоём.
+ * 07–12: повтор дарителя, все четыре пары для двух участников, лишние и пропущенные записи,
+ * независимые циклы и подарок себе при различных получателях.
+ * 13–17: случайные перестановки и списки пар, сверенные с перебором.
+ * 18–21: максимальное число участников и записей.
  */
 public class generator {
-
-    private static final String[] MANUAL = {
-            "20261",
-            "20270",
-            "2010017",
-            "2027",
-            "20",
-            "2026",
-            "02027",
-            "0000002027",
-            "2000000027",
-            "2027000000",
-            "4294969323",
-            "8589936619",
-            "2718281828",
-            "1999912025",
-            "210003025",
-            "3330102023",
-            "1120252",
-            "0160002020",
-    };
-
-    private static final int[] RANDOM_LENGTHS = {5, 6, 8, 9, 10, 10};
-
     public static void main(String[] args) throws IOException {
         List<String> tests = new ArrayList<>();
-        for (String s : MANUAL) {
-            tests.add(s);
-        }
-        Random r = new Random(20270101L);
-        for (int len : RANDOM_LENGTHS) {
-            String s = makeReachable(r, len);
-            while (tests.contains(s)) {
-                s = makeReachable(r, len);
-            }
-            tests.add(s);
-        }
+        tests.add(pack(3, "2 3", "1 2", "3 1"));
+        tests.add(pack(3, "1 2", "2 1", "3 2"));
+        tests.add(pack(1));
+        tests.add(pack(1, "1 1"));
+        tests.add(pack(2, "1 2", "2 1"));
+        tests.add(pack(2));
+        tests.add(pack(3, "1 2", "1 3", "2 1"));
+        tests.add(pack(2, "1 1", "1 2", "2 1", "2 2"));
+        tests.add(pack(3, "1 2", "2 1", "1 3", "3 1"));
+        tests.add(pack(3, "1 2", "2 3"));
+        tests.add(pack(4, "4 3", "1 2", "3 4", "2 1"));
+        tests.add(pack(3, "1 1", "2 3", "3 2"));
 
-        File dir = new File("src/test/resources");
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            throw new IOException("Не удалось создать " + dir.getAbsolutePath());
+        Random random = new Random(20261203L);
+        for (int n = 5; n <= 7; n++) {
+            tests.add(cycle(n, random, false));
         }
-        File[] old = dir.listFiles();
-        if (old != null) {
-            for (File f : old) {
-                if (f.getName().matches("[0-9]{2}(\\.a)?") && !f.delete()) {
-                    throw new IOException("Не удалось удалить " + f.getAbsolutePath());
-                }
-            }
-        }
+        tests.add(randomPairs(8, random));
+        tests.add(randomPairs(20, random));
 
+        int smallTests = tests.size();
+        tests.add(cycle(20000, random, false));
+        tests.add(cycle(20000, random, true));
+        tests.add(pack(20000));
+        tests.add(densePairs(142, 20000));
+        String[] largeAnswers = {"YES", "NO", "NO", "NO"};
+
+        Path directory = Files.createDirectories(Paths.get("src/test/resources"));
         for (int i = 0; i < tests.size(); i++) {
-            String name = String.format("%02d", i + 1);
+            String name = String.format(Locale.ROOT, "%02d", i + 1);
             String input = tests.get(i);
             validator.validate(input);
-            String answer = run(true, input);
-            String expected = run(false, input);
+            String answer = solve(input, false);
+            String expected = i < smallTests ? solve(input, true) : largeAnswers[i - smallTests];
             if (!answer.equals(expected)) {
-                throw new IllegalStateException("Тест " + name + " (" + input + "): solver = " + answer
-                        + ", brute = " + expected);
+                throw new IllegalStateException("Тест " + name + ": ожидалось " + expected + ", получено " + answer);
             }
-            Files.write(new File(dir, name).toPath(), input.getBytes(StandardCharsets.US_ASCII));
-            Files.write(new File(dir, name + ".a").toPath(), answer.getBytes(StandardCharsets.US_ASCII));
-            System.out.println(name + ": " + input + " -> " + answer);
+            Files.write(directory.resolve(name), input.getBytes(StandardCharsets.US_ASCII));
+            Files.write(directory.resolve(name + ".a"), answer.getBytes(StandardCharsets.US_ASCII));
         }
     }
 
-    /**
-     * Строка из len (от 5 до 10) цифр, у которой есть хотя бы одна расстановка со значением 2027:
-     * случайное начало со случайными знаками, а последнее число подбирается так, чтобы сумма стала 2027.
-     */
-    static String makeReachable(Random r, int len) {
-        while (true) {
-            int last = Math.min(len - 1, 3 + r.nextInt(len - 3));
-            int p = len - last;
-            StringBuilder s = new StringBuilder();
-            long sum = 0;
-            int sign = 1;
-            long cur = 0;
-            for (int i = 0; i < p; i++) {
-                int digit = r.nextInt(10);
-                s.append(digit);
-                int op = i == 0 ? 0 : r.nextInt(3);
-                if (op == 0) {
-                    cur = cur * 10 + digit;
-                } else {
-                    sum += sign * cur;
-                    sign = op == 1 ? 1 : -1;
-                    cur = digit;
-                }
-            }
-            sum += sign * cur;
-            long v = Math.abs(2027 - sum);
-            String tail = Long.toString(v);
-            if (tail.length() > last) {
-                continue;
-            }
-            while (tail.length() < last) {
-                tail = "0" + tail;
-            }
-            return s + tail;
+    private static String pack(int n, String... pairs) {
+        StringBuilder input = new StringBuilder().append(n).append(' ').append(pairs.length);
+        for (String pair : pairs) {
+            input.append("\r\n").append(pair);
         }
+        return input.toString();
     }
 
-    static String run(boolean reference, String input) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream out = new PrintStream(bytes);
-        Scanner in = new Scanner(input);
-        if (reference) {
-            solver.solve(in, out);
-        } else {
-            brute.solve(in, out);
+    private static String cycle(int n, Random random, boolean duplicateRecipient) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 1; i <= n; i++) {
+            order.add(i);
         }
-        out.flush();
-        return bytes.toString();
+        Collections.shuffle(order, random);
+        String[] pairs = new String[n];
+        for (int i = 0; i < n; i++) {
+            int recipient = order.get((i + 1) % n);
+            if (duplicateRecipient && i == n - 1) {
+                recipient = order.get(1);
+            }
+            pairs[i] = order.get(i) + " " + recipient;
+        }
+        return pack(n, pairs);
+    }
+
+    private static String randomPairs(int n, Random random) {
+        Set<String> pairs = new LinkedHashSet<>();
+        while (pairs.size() < n) {
+            int giver = 1 + random.nextInt(n);
+            int recipient = 1 + (giver + random.nextInt(n - 1)) % n;
+            pairs.add(giver + " " + recipient);
+        }
+        return pack(n, pairs.toArray(new String[0]));
+    }
+
+    private static String densePairs(int n, int count) {
+        String[] pairs = new String[count];
+        for (int i = 0; i < count; i++) {
+            pairs[i] = (1 + i / n) + " " + (1 + i % n);
+        }
+        return pack(n, pairs);
+    }
+
+    private static String solve(String input, boolean useBrute) {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try (Scanner in = new Scanner(input); PrintStream out = new PrintStream(buffer)) {
+            if (useBrute) {
+                brute.solve(in, out);
+            } else {
+                solver.solve(in, out);
+            }
+        }
+        return new String(buffer.toByteArray(), StandardCharsets.US_ASCII).trim();
     }
 }

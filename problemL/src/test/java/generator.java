@@ -18,8 +18,8 @@ import java.util.Scanner;
  * 09–13: большой диапазон размеров, несовместимые пропорции,
  * конкурирующие цепочки, одинаковые минимумы, повтор внутри цепочки.
  * 14–18: случайные наборы, сверенные с перебором.
- * 19–21: 1000 коробок, образующих цепочку, 1000 одинаковых коробок,
- * 500 пар одинаковых коробок.
+ * 19–21: 500 коробок, образующих цепочку, 500 одинаковых коробок,
+ * 250 пар одинаковых коробок.
  */
 public class generator {
     public static void main(String[] args) throws IOException {
@@ -51,9 +51,9 @@ public class generator {
 
         int smallTests = tests.size();
         tests.add(layered(1, random));
-        tests.add(pack(Collections.nCopies(1000, "4 4 4").toArray(new String[0])));
+        tests.add(pack(Collections.nCopies(500, "4 4 4").toArray(new String[0])));
         tests.add(layered(2, random));
-        String[] largeAnswers = {"1000", "1", "500"};
+        String[] largeAnswers = {"500", "1", "250"};
 
         Path directory = Files.createDirectories(Paths.get("src/test/resources"));
         for (int i = 0; i < tests.size(); i++) {
@@ -76,7 +76,7 @@ public class generator {
 
     private static String layered(int copies, Random random) {
         List<String> boxes = new ArrayList<>();
-        for (int i = 1; i <= 1000 / copies; i++) {
+        for (int i = 1; i <= 500 / copies; i++) {
             for (int j = 0; j < copies; j++) {
                 boxes.add((2000 + i) + " " + i + " " + (1000 + i));
             }

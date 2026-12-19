@@ -10,150 +10,66 @@ import java.util.Random;
 import java.util.Scanner;
 
 /**
- * Генератор тестов задачи "G - Рилсы на перемене". Запуск из каталога problemG.
- * <p>
- * Тесты (вход -> ответ):
- * <pre>
- * 01  пример 1: N=5, T=10 -> 12          жадные «смотреть подряд» и «по f/d» ошибаются, без свайпов было бы 15
- * 02  пример 2: N=4, T=7 -> 3            лучший ролик недостижим из-за трёх свайпов перед ним (без свайпов 102)
- * 03  N=1, T=1, d=1 -> 5                 минимальный вход, ролик заканчивается ровно в момент звонка
- * 04  N=1, T=1, d=2 -> 0                 единственный ролик не помещается
- * 05  N=1, T=10^4, d=10^4 -> 10^6        d = T, максимальные d и f
- * 06  N=1, T=10, d=3 -> 7                ответ не достигается при времени ровно T; ролик нельзя смотреть дважды
- * 07  3 ролика, T=10 -> 10               жадность по f/d (берёт третий ролик) даёт 7
- * 08  4 ролика, T=10 -> 14               жадность «досматривать, пока влезает» досматривает длинный первый и даёт 1
- * 09  N=5, T=3 -> 9                      смотреть остаток ленты не обязательно (пролистать всё не хватит времени)
- * 10  N=1000, T=10^4, все f=0 -> 0
- * 11  N=1000, T=10^4, все d=10^4 -> f_1  досмотреть можно только первый ролик (без свайпов — максимум f)
- * 12  N=1000, T=500, все d=1 -> сумма f первых 500
- * 13  N=1000, T=10^4, d=10, f=10^6 -> 10^9   максимальный ответ
- * 14  N=1000, T=10^4: 990 «пустых» роликов, затем 10 роликов по 1000 с -> 9*10^6 (без свайпов 10^7)
- * 15  N=1000, T=10^4: 600 длинных скучных роликов, затем 400 коротких — свайпы съедают 600 с
- * 16  N=1000, T=10^4: сначала 50 средних скучных роликов, потом короткие весёлые — против «смотреть подряд»
- * 17  N=1000, T=10^4: f почти пропорционально d — против жадности по f/d
- * 18  N=1000, T=1200, d от 1 до 10 — пролистать всю ленту до конца невыгодно
- * 19  N=1000, T=10^4, случайные d до 10^4 и f до 10^6
- * 20  N=1000, T=10^4, случайные d до 30
- * 21  N=1000, T=7000, случайные d до 10^4 — многие ролики длиннее перемены
- * 22  N=1000, T=10^4, все f=10^6, d до 20 — максимум числа досмотренных роликов
- * 23  N=1000, T=10^4, случайные d до 100, f до 10^6
- * 24-28  случайные маленькие тесты (N до 16), сверены с перебором
- * </pre>
+ * 01–03 примеры, 04–10 маленькие плитки и невозможные размеры.
+ * 11–18 одна строка, один столбец, предельная площадь и соседние размеры.
+ * 19–28 простые множители, ориентация прямоугольника и полосы. 29–30 случайные полосы.
  */
 public class generator {
 
-    private static final int BRUTE_LIMIT = 18;
+    private static final long MAX_NM = 500L;
+    private static final int BRUTE_LIMIT = 60;
 
     private static final List<String> inputs = new ArrayList<>();
     private static final List<String> expected = new ArrayList<>();
 
     public static void main(String[] args) throws IOException {
-        add("5 10\n6 4\n2 3\n3 5\n1 1\n4 6", "12");
-        add("4 7\n1 1\n1 1\n1 1\n5 100", "3");
-        add("1 1\n1 5", "5");
-        add("1 1\n2 1000000", "0");
-        add("1 10000\n10000 1000000", "1000000");
-        add("1 10\n3 7", "7");
-        add("3 10\n5 5\n5 5\n6 7", "10");
-        add("4 10\n10 1\n3 5\n3 5\n2 4", "14");
-        add("5 3\n3 9\n1 0\n1 0\n1 0\n1 0", "9");
+        long side = MAX_NM;
+        add(4, 6, 9, "2");
+        add(4, 6, 18, "1");
+        add(3, 5, 14, "-1");
+        add(1, 1, 1, "0");
+        add(1, 1, 2, "-1");
+        add(2, 2, 1, "2");
+        add(2, 3, 6, "0");
+        add(3, 4, 24, "-1");
+        add(6, 6, 25, "2");
+        add(7, 13, 91, "0");
+        add(1, side, side - 1, "1");
+        add(side, 1, 1, "1");
+        add(1, side, side, "0");
+        add(side, side, side * side, "0");
+        add(side, side, side * side - 1, "-1");
+        add(side, side, side * (side - 1), "1");
+        add(side, side, 1, "2");
+        add(side, side, (side - 1) * (side - 1), "2");
+        add(side, side, 491L * 491L, "2");
+        add(side, side, 249989L, "-1");
+        add(side, side, 491L * 503L, "-1");
+        add(side, side, 2L * 503L, "-1");
+        add(side - 1, side, side * side, "-1");
+        add(491, 487, 491L * 487L, "0");
+        add(side, 499, 499L * 498L, "1");
+        add(10, side, 11L * 449L, "-1");
+        add(side, 8, 7L * 491L, "2");
+        add(100, side, 99L * 499L, "2");
 
-        Random rnd = new Random(20261121L);
-        int n = 1000;
-        int[] d = new int[n];
-        int[] f = new int[n];
-
-        for (int i = 0; i < n; i++) {
-            d[i] = 1 + rnd.nextInt(10000);
-            f[i] = 0;
-        }
-        add(build(10000, d, f), "0");
-
-        for (int i = 0; i < n; i++) {
-            d[i] = 10000;
-            f[i] = 500000 + rnd.nextInt(500001);
-        }
-        f[0] = 1234;
-        add(build(10000, d, f), "1234");
-
-        long sum = 0;
-        for (int i = 0; i < n; i++) {
-            d[i] = 1;
-            f[i] = rnd.nextInt(1000001);
-            if (i < 500) {
-                sum += f[i];
+        Random rnd = new Random(20260101L);
+        while (true) {
+            long n = 2 + rnd.nextInt(19);
+            long m = 2 + rnd.nextInt(19);
+            long k = 1 + rnd.nextInt((int) (n * m));
+            if ((k % n == 0) != (k % m == 0) && k / Math.min(n, m) > 1 && n != m) {
+                add(n, m, k, "1");
+                break;
             }
         }
-        add(build(500, d, f), String.valueOf(sum));
+        long n30 = 250 + rnd.nextInt(251);
+        long m30 = 250 + rnd.nextInt(251);
+        long c30 = 1 + rnd.nextInt((int) (m30 - 1));
+        add(n30, m30, n30 * c30, "1");
 
-        for (int i = 0; i < n; i++) {
-            d[i] = 10;
-            f[i] = 1000000;
-        }
-        add(build(10000, d, f), "1000000000");
-
-        for (int i = 0; i < n; i++) {
-            d[i] = i < 990 ? 10000 : 1000;
-            f[i] = i < 990 ? 0 : 1000000;
-        }
-        add(build(10000, d, f), "9000000");
-
-        for (int i = 0; i < n; i++) {
-            if (i < 600) {
-                d[i] = 5000 + rnd.nextInt(5001);
-                f[i] = rnd.nextInt(101);
-            } else {
-                d[i] = 1 + rnd.nextInt(60);
-                f[i] = rnd.nextInt(1000001);
-            }
-        }
-        add(build(10000, d, f), null);
-
-        for (int i = 0; i < n; i++) {
-            if (i < 50) {
-                d[i] = 150 + rnd.nextInt(101);
-                f[i] = rnd.nextInt(1000);
-            } else {
-                d[i] = 1 + rnd.nextInt(20);
-                f[i] = 500000 + rnd.nextInt(500001);
-            }
-        }
-        add(build(10000, d, f), null);
-
-        for (int i = 0; i < n; i++) {
-            d[i] = 1 + rnd.nextInt(100);
-            f[i] = d[i] * 1000 + rnd.nextInt(100);
-        }
-        add(build(10000, d, f), null);
-
-        randomFill(rnd, d, f, 10, 1000000);
-        add(build(1200, d, f), null);
-
-        randomFill(rnd, d, f, 10000, 1000000);
-        add(build(10000, d, f), null);
-
-        randomFill(rnd, d, f, 30, 1000000);
-        add(build(10000, d, f), null);
-
-        randomFill(rnd, d, f, 10000, 1000000);
-        add(build(7000, d, f), null);
-
-        for (int i = 0; i < n; i++) {
-            d[i] = 1 + rnd.nextInt(20);
-            f[i] = 1000000;
-        }
-        add(build(10000, d, f), null);
-
-        randomFill(rnd, d, f, 100, 1000000);
-        add(build(10000, d, f), null);
-
-        int[][] small = {{8, 20, 8, 20}, {12, 40, 12, 100}, {14, 30, 6, 10}, {15, 60, 20, 1000000}, {16, 25, 4, 9}};
-        for (int[] p : small) {
-            int sn = p[0];
-            int[] sd = new int[sn];
-            int[] sf = new int[sn];
-            randomFill(rnd, sd, sf, p[2], p[3]);
-            add(build(p[1], sd, sf), null);
+        if (inputs.size() != 30) {
+            throw new IllegalStateException("Ожидалось ровно 30 тестов, получилось " + inputs.size());
         }
 
         File dir = new File("src/test/resources");
@@ -162,56 +78,73 @@ public class generator {
         }
         File[] old = dir.listFiles();
         if (old != null) {
-            for (File file : old) {
-                if (file.isFile() && !file.delete()) {
-                    throw new IOException("Не удалось удалить " + file);
+            for (File f : old) {
+                if (f.isFile() && !f.delete()) {
+                    throw new IOException("Не удалось удалить " + f);
                 }
             }
         }
 
+        int[] counts = new int[4];
         for (int i = 0; i < inputs.size(); i++) {
             String name = String.format("%02d", i + 1);
             String input = inputs.get(i);
             validator.validate(input);
 
             String answer = run(input, false);
-            if (expected.get(i) != null && !answer.equals(expected.get(i))) {
+            if (!answer.equals(expected.get(i))) {
                 throw new IllegalStateException("Тест " + name + ": эталон выдал " + answer
                         + ", ожидалось " + expected.get(i));
             }
-            if (new Scanner(input).nextInt() <= BRUTE_LIMIT) {
+            String byRectangles = String.valueOf(byRectangles(input));
+            if (!answer.equals(byRectangles)) {
+                throw new IllegalStateException("Тест " + name + ": эталон " + answer
+                        + ", перебор прямоугольников " + byRectangles);
+            }
+            if (isSmall(input)) {
                 String bruteAnswer = run(input, true);
                 if (!answer.equals(bruteAnswer)) {
                     throw new IllegalStateException("Тест " + name + ": эталон " + answer + ", перебор " + bruteAnswer);
                 }
             }
+            counts[answer.equals("-1") ? 3 : Integer.parseInt(answer)]++;
 
             Files.write(new File(dir, name).toPath(), input.getBytes(StandardCharsets.US_ASCII));
             Files.write(new File(dir, name + ".a").toPath(), answer.getBytes(StandardCharsets.US_ASCII));
-            System.out.println(name + ": " + input.substring(0, input.indexOf('\r') < 0 ? input.length()
-                    : input.indexOf('\r')) + " -> " + answer);
+            System.out.println(name + ": " + input + " -> " + answer);
         }
+        System.out.println("Ответ 0: " + counts[0] + ", 1: " + counts[1] + ", 2: " + counts[2] + ", -1: " + counts[3]);
     }
 
-    private static void randomFill(Random rnd, int[] d, int[] f, int maxD, int maxF) {
-        for (int i = 0; i < d.length; i++) {
-            d[i] = 1 + rnd.nextInt(maxD);
-            f[i] = rnd.nextInt(maxF + 1);
-        }
-    }
-
-    private static String build(int total, int[] d, int[] f) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(d.length).append(' ').append(total);
-        for (int i = 0; i < d.length; i++) {
-            sb.append('\n').append(d[i]).append(' ').append(f[i]);
-        }
-        return sb.toString();
-    }
-
-    private static void add(String input, String answer) {
-        inputs.add(input.replace("\n", "\r\n"));
+    private static void add(long n, long m, long k, String answer) {
+        inputs.add(n + " " + m + " " + k);
         expected.add(answer);
+    }
+
+    private static boolean isSmall(String input) {
+        Scanner in = new Scanner(input);
+        return in.nextLong() <= BRUTE_LIMIT && in.nextLong() <= BRUTE_LIMIT;
+    }
+
+    /**
+     * Независимая проверка: кусок a x b вырезается из плитки N x M ровно за
+     * [a &lt; N] + [b &lt; M] разломов; берём минимум по всем a, делящим K. O(N).
+     */
+    private static int byRectangles(String input) {
+        Scanner in = new Scanner(input);
+        long n = in.nextLong();
+        long m = in.nextLong();
+        long k = in.nextLong();
+        int best = -1;
+        for (long a = 1; a <= n; a++) {
+            if (k % a == 0 && k / a <= m) {
+                int breaks = (a < n ? 1 : 0) + (k / a < m ? 1 : 0);
+                if (best < 0 || breaks < best) {
+                    best = breaks;
+                }
+            }
+        }
+        return best;
     }
 
     private static String run(String input, boolean useBrute) {

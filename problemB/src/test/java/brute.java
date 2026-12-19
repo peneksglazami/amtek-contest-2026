@@ -1,26 +1,19 @@
 import java.io.PrintStream;
 import java.util.Scanner;
 
-/**
- * Переборное решение задачи "B - Six-Seven": перебирает число семёрок b от 0 до N / 7,
- * остаток должен делиться на 6. Работает за O(N), годится только для маленьких N.
- */
+/** B — Снежная серия. */
 public class brute {
 
     static void solve(Scanner in, PrintStream out) {
-        long n = in.nextLong();
-        long count = 0;
-        long best = -1;
-        for (long b = 0; 7 * b <= n; b++) {
-            long rest = n - 7 * b;
-            if (rest % 6 == 0) {
-                long a = rest / 6;
-                count++;
-                if (best == -1 || a + b < best) {
-                    best = a + b;
-                }
+        String s = in.next();
+        int best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int j = i;
+            while (j < s.length() && s.charAt(j) == '1') {
+                j++;
             }
+            best = Math.max(best, j - i);
         }
-        out.println(count + " " + best);
+        out.println(best);
     }
 }

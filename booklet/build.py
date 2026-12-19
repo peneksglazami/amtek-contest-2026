@@ -17,7 +17,8 @@ import tempfile
 
 BOOKLET_DIR = Path(__file__).resolve().parent
 ROOT = BOOKLET_DIR.parent
-LETTERS = "ABCDEFGHIJKL"
+LETTERS = (ROOT / "contest-plan/main.txt").read_text(encoding="ascii").split()
+RESERVE = "MNOP"
 CONTEST_DATE = date(2026, 12, 23)
 CONTEST_TITLE = "открытого чемпионата по программированию лицея АМТЭК"
 PROBLEMS_PDF = ROOT / "amtek-2026-problems.pdf"
@@ -44,8 +45,8 @@ def make_examples(match):
         examples.append("<tr>" + "".join(formatted) + "</tr>")
     return (
         '<h2 class="examples-heading">Примеры</h2>'
-        '<table class="samples"><thead><tr><th scope="col"><code>input.txt</code></th>'
-        '<th scope="col">Стандартный поток вывода</th></tr></thead><tbody>'
+        '<table class="samples"><thead><tr><th scope="col">Ввод</th>'
+        '<th scope="col">Вывод</th></tr></thead><tbody>'
         + "\n".join(examples)
         + "</tbody></table>"
     )
@@ -136,7 +137,7 @@ def parse_problem(letter, source, template):
     )
     if re.search(r'<img\b(?!\s+src="data:image/png;base64,)', statement, re.I):
         raise ValueError("для схемы ожидается <p><img src=\"имя.png\" … alt=\"описание\"></p>")
-    if letter == "A":
+    if letter == "G":
         # Keep the explanations together when placing the illustration on the first page.
         figures = re.findall(r'<figure class="diagram">.*?</figure>', statement)
         for figure in figures:
@@ -231,11 +232,11 @@ def print_pdf(browser, html_file, pdf_file, profile):
         raise ValueError(f"браузер не создал PDF. {result.stderr.strip()}")
 
 
-def read_page_numbers(pdf_file, pdf_reader):
+def read_page_numbers(pdf_file, pdf_reader, letters):
     reader = pdf_reader(pdf_file)
     destinations = {name.removeprefix("/"): dest for name, dest in reader.named_destinations.items()}
     numbers = {}
-    for letter in LETTERS:
+    for letter in letters:
         destination = destinations.get(f"problem-{letter}")
         if destination is None:
             raise ValueError(f"в PDF отсутствует ссылка на задачу {letter}")
@@ -258,12 +259,15 @@ def save_pdf(pdf_file, output):
         staged_path.unlink(missing_ok=True)
 
 
-def build_pdf(browser, output, pdf_reader, solutions=False):
+def build_pdf(browser, output, pdf_reader, solutions=False, reserve=False):
     booklet_template = Template((BOOKLET_DIR / "booklet.html").read_text(encoding="utf-8"))
     problem_template = Template((BOOKLET_DIR / "problem.html").read_text(encoding="utf-8"))
     load_section = load_solution if solutions else load_problem
     document_kind = "Разбор задач" if solutions else "Задачи"
-    problems = {letter: load_section(letter, problem_template) for letter in LETTERS}
+    if reserve:
+        document_kind = "Разбор резервных задач" if solutions else "Резервные задачи"
+    letters = RESERVE if reserve else LETTERS
+    problems = {letter: load_section(letter, problem_template) for letter in letters}
     with tempfile.TemporaryDirectory(prefix="amtek-booklet-") as directory:
         work = Path(directory).resolve()
         html_file = work / "booklet.html"
@@ -273,11 +277,11 @@ def build_pdf(browser, output, pdf_reader, solutions=False):
         # The first pass discovers the positions of the same links used by the contents.
         html_file.write_text(render_html(booklet_template, problems, {}, document_kind), encoding="utf-8")
         print_pdf(browser, html_file, proof, work / "chrome")
-        page_numbers = read_page_numbers(proof, pdf_reader)
+        page_numbers = read_page_numbers(proof, pdf_reader, letters)
 
         html_file.write_text(render_html(booklet_template, problems, page_numbers, document_kind), encoding="utf-8")
         print_pdf(browser, html_file, final_pdf, work / "chrome")
-        if read_page_numbers(final_pdf, pdf_reader) != page_numbers:
+        if read_page_numbers(final_pdf, pdf_reader, letters) != page_numbers:
             raise ValueError("номера страниц в оглавлении изменились при повторной вёрстке")
         save_pdf(final_pdf, output)
 
@@ -285,6 +289,7 @@ def build_pdf(browser, output, pdf_reader, solutions=False):
 def main():
     parser = argparse.ArgumentParser(description="Собрать PDF с условиями или разборами задач чемпионата АМТЭК.")
     parser.add_argument("--solutions", action="store_true", help="собрать разборы задач")
+    parser.add_argument("--reserve", action="store_true", help="собрать только резервные задачи M–P")
     parser.add_argument("-o", "--output", type=Path, help="путь к выходному PDF")
     parser.add_argument("--browser", help="путь к установленному Chrome, Chromium или Edge")
     args = parser.parse_args()
@@ -294,9 +299,12 @@ def main():
     except ImportError:
         parser.exit(1, "Для сборки установите pypdf: python -m pip install pypdf\n")
 
-    output = (args.output or (SOLUTIONS_PDF if args.solutions else PROBLEMS_PDF)).resolve()
+    default = SOLUTIONS_PDF if args.solutions else PROBLEMS_PDF
+    if args.reserve:
+        default = default.with_name(default.stem + "-reserve.pdf")
+    output = (args.output or default).resolve()
     try:
-        build_pdf(args.browser or find_browser(), output, PdfReader, solutions=args.solutions)
+        build_pdf(args.browser or find_browser(), output, PdfReader, solutions=args.solutions, reserve=args.reserve)
     except (ValueError, OSError, PdfReadError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Сборка PDF не удалась: {error}\n")
     print(output)

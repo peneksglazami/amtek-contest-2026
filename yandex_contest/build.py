@@ -16,18 +16,22 @@ else:
 
 ROOT = Path(__file__).resolve().parent.parent
 SHORT_NAMES = {
-    "A": "dubai_chocolate",
-    "B": "six_seven",
-    "C": "make_2027",
-    "D": "snake",
-    "E": "delivery_rover",
-    "F": "labubomat",
-    "G": "reels_at_recess",
-    "H": "new_year_garland",
-    "I": "robot_laser_tag",
-    "J": "collage",
-    "K": "secret_santa",
+    "A": "mandarins",
+    "B": "snow_streak",
+    "C": "secret_santa",
+    "D": "six_seven",
+    "E": "snow_cannon",
+    "F": "delivery_rover",
+    "G": "dubai_chocolate",
+    "H": "labubomat",
+    "I": "holiday_ribbons",
+    "J": "make_2027",
+    "K": "reels_at_recess",
     "L": "gift_wrapping",
+    "M": "snake",
+    "N": "collage",
+    "O": "new_year_garland",
+    "P": "robot_laser_tag",
 }
 LETTERS = "".join(SHORT_NAMES)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -234,7 +238,7 @@ def build(letters, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--problems", nargs="+", choices=tuple(LETTERS), default=LETTERS,
+    parser.add_argument("--problems", nargs="+", choices=tuple(LETTERS), default=(ROOT / "contest-plan/main.txt").read_text(encoding="ascii").split(),
                         metavar="LETTER", help=f"буквы задач через пробел ({LETTERS[0]}–{LETTERS[-1]})")
     parser.add_argument("--output", type=Path, default=ROOT / "target/yandex-contest",
                         help="родительский каталог для результатов сборки")
